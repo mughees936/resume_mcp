@@ -1,0 +1,197 @@
+\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{black}
+\nopagenumbers{}
+\usepackage[utf8]{inputenc}
+\usepackage{ragged2e}
+\usepackage[scale=0.915]{geometry}
+\usepackage{import}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\let\fax\relax
+\usepackage{marvosym}
+
+\name{Abdul}{Mughees}
+
+\newcommand*{\customcventry}[7][.13em]{%
+\begin{tabular}{@{}l}
+{\bfseries #4} \\
+{\itshape #3}
+\end{tabular}
+\hfill
+\begin{tabular}{l@{}}
+{\bfseries #5} \\
+{\itshape #2}
+\end{tabular}%
+\ifx&#7&%
+\else{\par\nopagebreak%
+{\small #7}%
+}\fi%
+\par\addvspace{#1}}
+
+\begin{document}
+\makecvtitle
+\vspace*{-16mm}
+\begin{center}\textbf{ Backend \& Distributed Systems Engineer }\end{center}
+\begin{center}
+\begin{tabular}{ c c c }
+\faMobile\enspace +92 3009695008 & \enspace mughis.mirza95@gmail.com & \faHome\enspace Islamabad \\
+\faLinkedin\enspace \color{blue} \href{https://www.linkedin.com/in/abdul-mughees/}{in/abdul-mughees} &
+\faGithub\enspace \color{blue} \href{https://github.com/mughees936}{github.com/mughees}
+& \faLink\enspace \color{blue} \href{https://mughees.dev/}{mughees.dev}
+\end{tabular}
+\end{center}
+
+% BEGIN:summary
+\section{SUMMARY}
+\begin{itemize}[leftmargin=0in, label={}]
+\small{\item{
+{\normalsize{Backend \& Distributed Systems Architect with 7+ years designing secure, high-availability IoT and SaaS platforms at scale. Led architecture for 20K+ device fleets, multi-tenant logistics platforms, and compliance-driven systems achieving 99.99\% uptime and double-digit operational efficiency gains. Combines deep systems engineering with product and business impact.}}}}
+\end{itemize}
+% END:summary
+
+% BEGIN:skills
+\section{CORE SKILLS}
+\begin{itemize}[leftmargin=0in, label={}]
+\small{\item{
+% BEGIN:skills.distributed
+\textbf{\normalsize{Distributed Systems \& Architecture:}}{\normalsize{ System Design, High Availability, Event-Driven Architecture, Microservices, MQTT/MQTTSN, RabbitMQ, IoT-to-Cloud Pipelines, Real-Time Systems, WebSockets, REST/GraphQL API Design, gRPC}}
+% END:skills.distributed
+
+% BEGIN:skills.security
+\textbf{\normalsize{Security Engineering:}}{\normalsize{ PKI Infrastructure, Custom CA Design, mTLS Enforcement, OCSP/CRL, Secure Key Provisioning, Compliance (UL 2900/2941, ISO 27001), JWT, OAuth 2.0 (Google/Apple/GitHub), Custom Auth Flows, Mobile Attestation}}
+% END:skills.security
+
+% BEGIN:skills.cloud
+\textbf{\normalsize{Cloud \& DevOps:}}{\normalsize{ AWS, GCP, Kubernetes, Docker, Terraform, GitHub Actions, Jenkins, CI/CD, Linux, Nginx/OpenResty, WireGuard}}
+% END:skills.cloud
+
+% BEGIN:skills.observability
+\textbf{\normalsize{Observability:}}{\normalsize{ Prometheus, Grafana, Distributed Tracing, Structured Logging}}
+% END:skills.observability
+
+% BEGIN:skills.databases
+\textbf{\normalsize{Databases:}}{\normalsize{ PostgreSQL, Redis, ClickHouse, ScyllaDB}}
+% END:skills.databases
+
+% BEGIN:skills.ai
+\textbf{\normalsize{AI / ML Integration:}}{\normalsize{ LLM Integration, RAG Pipelines, Embeddings, Vector Search}}
+% END:skills.ai
+
+% BEGIN:skills.languages
+\textbf{\normalsize{Languages:}}{\normalsize{ Elixir (OTP), Python, JavaScript, TypeScript, SQL, Bash, Go (basic)}}
+% END:skills.languages
+
+% BEGIN:skills.frameworks
+\textbf{\normalsize{Frameworks:}}{\normalsize{ Phoenix, Phoenix LiveView, Phoenix Channels, React.js, Next.js, Flutter, Apache Airflow}}
+% END:skills.frameworks
+}}
+\end{itemize}
+% END:skills
+
+% BEGIN:experience
+\section{PROFESSIONAL EXPERIENCE}
+
+% BEGIN:experience.skyelectric
+\customcventry{Nov 2024 - Present}{{\color{blue}\href{https://www.linkedin.com/company/skyelectricinc}{(SkyElectric Inc.)}}}{Senior Software Engineer,}{Islamabad, Pakistan}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item \textbf{Architected cloud-native PKI and mTLS infrastructure} securing 20K+ IoT devices, achieving 100\% encrypted device-to-cloud communication.
+\item \textbf{Implemented high-availability certificate enforcement} using Nginx/OpenResty and Elixir OTP, enabling real-time CRL updates with zero downtime and maintaining 99.99\% uptime.
+\item \textbf{Reduced telemetry from 800MB to 3MB per system (99.6\% reduction)} via custom MQTT/MQTTSN compression, lowering bandwidth costs ~70\% and improving latency by 40\%.
+\item Migrated event backbone from Kafka to MQTT/MQTTSN + RabbitMQ, simplifying ops and improving message reliability under intermittent connectivity.
+\item Designed multi-tier telemetry storage: \textbf{ClickHouse} for analytics queries; \textbf{ScyllaDB} for high-throughput inverter time-series ingest at fleet scale.
+\item Deployed services on \textbf{Kubernetes} with rolling deploys and horizontal autoscaling; \textbf{Redis} for caching, rate limiting, and presence.
+\item Built \textbf{skychat} -- LLM/RAG assistant grounded on solar fleet documentation and live device telemetry; embedding-driven retrieval with citation-backed answers for operators.
+\item Authored \textbf{Apache Airflow} ETL pipelines aggregating fleet analytics into ClickHouse for BI consumption.
+\item Prototyped \textbf{gRPC} for internal service-to-service comms, replacing ad-hoc REST internals with typed contracts.
+\item Implemented OAuth (Google, Apple, GitHub) with custom auth orchestration and JWT issuance.
+\item Led UL 2900 / UL 2941 and ISO 27001 compliance initiatives, designing cryptographic enforcement, secure key management, and audit-ready logging for successful certification.
+\item Modernized GraphQL infrastructure (600+ APIs) with telemetry and distributed tracing, improving observability by 50\% and accelerating incident resolution by 30\%.
+\item Developed real-time solar analytics pipelines (shadow detection, dust analysis, PV anomaly detection), increasing fleet-wide energy efficiency by 15\%.
+\item Implemented partial OpenADR 2.0 client/server in \textbf{Go} for grid demand-response interop.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.skyelectric
+
+% BEGIN:experience.gospeed
+\customcventry{Dec 2024 - Present}{{\color{blue}\href{https://www.linkedin.com/company/go-speed-logistics}{(GoSpeed Logistics)}}}{IT Lead / Technical Architect,}{Remote, Canada}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item Joined as first engineer and architected multi-tenant logistics SaaS platform serving enterprise clients across Canada. Scaled team from 1 \textrightarrow{} 5 contributors and delivered real-time tracking, route optimization, and white-label dashboards used in daily operations.
+\item \textbf{Built multi-schema, multi-organization architecture} supporting client-specific dashboards, workflows, and white-label operations without code duplication.
+\item Decomposed platform into \textbf{microservices} isolating tracking, billing, carrier integrations, and dispatch domains.
+\item Provisioned AWS infrastructure with \textbf{Terraform} (IaC); orchestrated services on \textbf{Kubernetes} for predictable rollouts and isolation.
+\item Stood up \textbf{Prometheus + Grafana} observability stack with SLO-based alerting; cut incident MTTR via dashboards and structured tracing.
+\item Integrated major carriers (UPS, USPS, DHL, CanadaPost, Purolator) and major e-commerce platforms (Shopify, WooCommerce, Amazon, eBay, Walmart), enabling seamless order ingestion, tracking, and automated fulfillment.
+\item Implemented \textbf{real-time delivery tracking} over WebSockets, route optimization, and automated driver assignment -- operational efficiency +40\%, delivery delays -25\%, handling 500+ orders/day across 100+ drivers.
+\item Shipped \textbf{Stripe} payments integration covering merchant billing and transactional fee collection.
+\item Built LLM-powered natural-language shipment search over historical orders.
+\item Designed role-based access, multi-subdomain routing, and secure API-first integrations; OAuth (Google/Apple/GitHub) plus custom flows.
+\item Led CI/CD pipelines, monitoring, and observability setup, maintaining 99.9\% uptime while supporting frequent releases and rapid scaling.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.gospeed
+
+% BEGIN:experience.softteams
+\customcventry{Dec 2023 - Nov 2024}{{\color{blue}\href{https://www.linkedin.com/company/softteams-a-s/}{(Softteams a/s)}}}{Full Stack Engineer,}{Islamabad, Pakistan}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item Led 5-engineer team to deliver 12 production features in 6 months, increasing engineering throughput by 30\%.
+\item Owned architecture and delivery of 90-day EFRAG reporting MVP, reducing report generation time by 35\% and improving client satisfaction by 20\%.
+\item Built containerized CI/CD pipelines (Docker + GitHub Actions), cutting deployment failures by 40\% and accelerating release cycles by 50\%.
+\item Partnered with product stakeholders to translate compliance requirements into scalable backend services and Phoenix LiveViews / REST APIs.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.softteams
+
+% BEGIN:experience.invozone
+\customcventry{Jul 2021 - May 2023}{{\color{blue}\href{https://www.linkedin.com/company/invozone/}{(InvoZone Pvt. Ltd.)}}}{Software Engineer,}{Lahore, Pakistan}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item Worked in a cross-functional team to deliver 7 high-impact solutions using Elixir, Phoenix, PostgreSQL, and React.js, improving product quality by 40\% and increasing platform sales by 15\% within 4 months.
+\item Developed proprietary video conferencing solution using \textbf{Phoenix Channels and WebRTC}, cutting costs 60\% by eliminating third-party SDKs and improving internal communication efficiency 35\%.
+\item Mentored an intern through weekly code reviews and knowledge-sharing sessions, increasing their productivity by 20\% and enabling them to secure full-time roles.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.invozone
+
+% BEGIN:experience.eastwest
+\customcventry{Aug 2020 - Jun 2021}{{\color{blue}\href{https://www.eastwestsoft.com/}{(EastWest Soft)}}}{Python Developer,}{Sahiwal, Pakistan}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item Engineered an automation suite for a food chain, resulting in a 23\% increase in productivity.
+\item Collaborated on the development of an Anti-Theft System incorporating machine learning algorithms, successfully reducing cash losses by 80\%.
+\item Co-led engineering taskforce in charge of standardization and acceleration of organization-wide data warehouse migration by developing automated Python3 tooling for engineers under a tight company-wide deadline.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.eastwest
+
+% BEGIN:experience.freelance
+\customcventry{Oct 2019 - Present}{{{(Freelance / Consulting)}}}{Senior Software Engineer,}{Remote}{}{
+{\begin{itemize}[leftmargin=0.6cm, label={\textbullet}]
+\item Delivered 50+ production systems across US, EU, and MENA markets -- 30 backend services, 15 automation systems, 5 mobile apps.
+\item Designed secure, scalable architectures reducing client infrastructure costs up to 60\%.
+\item Maintained 95\%+ long-term client retention through technical consulting and system reliability.
+\item Shipped \textbf{Stripe} payments integration on multiple client engagements.
+\end{itemize}}}
+\vspace{10pt}
+% END:experience.freelance
+
+% END:experience
+
+% BEGIN:projects
+\section{SELECTED PROJECTS}
+\customcventry{}{{\color{blue}\href{https://gamespace.mughees.dev}{gamespace.mughees.dev}}}{Deckspace}{Flutter, Dart}{}{Flutter mobile game (work in progress).}
+\customcventry{}{{\color{blue}\href{https://puresahiwal.com}{puresahiwal.com}}}{Pure Sahiwal}{Next.js, TypeScript, React}{}{Next.js + TypeScript site.}
+\customcventry{}{{\color{blue}\href{https://mughees.dev}{mughees.dev}}}{Personal Portfolio}{Next.js, TypeScript, React}{}{Personal portfolio and writing.}
+% END:projects
+
+% BEGIN:education
+\section{EDUCATION}
+\customcventry{2016-2020}{\color{blue}\href{https://www.comsats.edu.pk/}{COMSATS University Islamabad}}{BS in Computer Science}{Islamabad, Pakistan}{}{}
+% END:education
+
+% BEGIN:certifications
+\section{CERTIFICATIONS}
+\customcventry{2021}{\color{blue}\href{https://coursera.org/share/587a89dc3fbae8e7f2fad6eae66c60c1}{Google}}{Google IT Automation with Python}{Coursera.org}{}{}
+\customcventry{2020}{\color{blue}\href{https://coursera.org/share/6931bef6f2f2630d3ff1321507342127}{University of Michigan}}{Python for Everybody Specialization}{Coursera.org}{}{}
+% END:certifications
+
+\end{document}

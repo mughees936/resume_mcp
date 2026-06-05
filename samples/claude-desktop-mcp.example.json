@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "resume-mcp": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/home/hafizabdulmughees/resume_mcp",
+        "run",
+        "resume-mcp"
+      ],
+      "env": {
+        "RESUME_CONFIG_PATH": "/home/hafizabdulmughees/.resume-agent/config.json"
+      }
+    }
+  }
+}

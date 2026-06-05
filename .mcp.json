@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "resume-mcp": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "/home/hafizabdulmughees/resume_mcp",
+        "run",
+        "resume-mcp"
+      ]
+    }
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "identity": {
+    "first_name": "Abdul",
+    "last_name": "Mughees",
+    "preferred_name": "Mughees",
+    "headline": "Backend & Distributed Systems Engineer",
+    "summary": "Backend & Distributed Systems Architect with 7+ years designing secure, high-availability IoT and SaaS platforms at scale. Led architecture for 20K+ device fleets, multi-tenant logistics platforms, and compliance-driven systems achieving 99.99% uptime and double-digit operational efficiency gains. Combines deep systems engineering with product and business impact.",
+    "years_experience": 7
+  },
+  "contact": {
+    "email": "mughis.mirza95@gmail.com",
+    "phone": "+923009695008",
+    "phone_display": "+92 300 9695008",
+    "city": "Islamabad",
+    "country": "Pakistan",
+    "country_code": "PK",
+    "timezone": "Asia/Karachi",
+    "linkedin": "https://www.linkedin.com/in/abdul-mughees/",
+    "github": "https://github.com/mughees936",
+    "website": "https://mughees.dev/"
+  },
+  "work_authorization": {
+    "PK": "citizen",
+    "US": "none",
+    "CA": "none",
+    "UK": "none",
+    "EU": "none",
+    "requires_sponsorship_default": true
+  },
+  "preferences": {
+    "remote": true,
+    "remote_only_acceptable": true,
+    "hybrid": true,
+    "onsite": true,
+    "willing_to_relocate": true,
+    "relocate_preferred": ["US", "EU"],
+    "employment_types": ["full_time", "contract"],
+    "salary": {
+      "currency": "USD",
+      "annual_min": 60000,
+      "annual_max": 90000,
+      "hourly_min": 35,
+      "hourly_max": 45
+    },
+    "notice_period_weeks": 6,
+    "notice_period_text": "4-6 weeks",
+    "earliest_start": "4 weeks from offer"
+  },
+  "demographics": {
+    "gender": "male",
+    "ethnicity": "south_asian",
+    "disability_status": "no",
+    "veteran_status": "not_applicable",
+    "lgbtq": null
+  },
+  "experiences": [
+    {
+      "company": "SkyElectric Inc.",
+      "company_url": "https://www.linkedin.com/company/skyelectricinc",
+      "role": "Senior Software Engineer",
+      "location": "Islamabad, Pakistan",
+      "start": "2024-11",
+      "end": null,
+      "current": true,
+      "tags": ["backend", "iot", "security", "pki", "kms", "cryptography", "mtls", "graphql", "elixir", "distributed-systems", "kubernetes", "rag"],
+      "bullets": [
+        "Architected a KMS-backed device PKI + mTLS securing 20K+ IoT devices: CA private key held non-exportable in AWS KMS (ECDSA P-521 / ES512, FIPS 140-2 L3), with all X.509 issuance, CRL, and OCSP signing brokered through kms:Sign — zero key material on disk.",
+        "Implemented high-availability certificate enforcement using Nginx/OpenResty and Elixir OTP, enabling real-time CRL/OCSP revocation at the TLS layer with zero downtime and maintaining 99.99% uptime.",
+        "Engineered per-device-bound secure firmware + config OTA: AES-256-GCM payloads with content keys wrapped via ECDH-ES (P-521) + HKDF-SHA512 + RFC 3394 AES-KW (ECDH-ES+A256KW) and S3 SSE-KMS at rest — end-to-end confidentiality that survives URL or byte interception.",
+        "Built nonce-based Proof-of-Possession device enrollment and a custom X.509 extension binding leaf certificates to authorized system serials (private OID), hardening the device-to-cloud trust chain.",
+        "Implemented Guardian JWT auth with asymmetric ES512 signing and a 12-role RBAC model; Argon2 password hashing with transparent Bcrypt migration, TOTP 2FA, and brute-force lockout / OTP rate limiting.",
+        "Built the Absinthe GraphQL API and the MQTT ingest path (emqtt shared subscriptions → Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
+        "Reduced telemetry from 800MB to 3MB per system (99.6% reduction) via custom MQTT/MQTTSN compression, lowering bandwidth costs ~70% and improving latency by 40%.",
+        "Migrated event backbone from Kafka to MQTT/MQTTSN + RabbitMQ, simplifying ops and improving message reliability under intermittent connectivity.",
+        "Designed multi-tier telemetry storage: ClickHouse for analytics queries; ScyllaDB for high-throughput inverter time-series ingest at fleet scale.",
+        "Deployed services on Kubernetes with rolling deploys and horizontal autoscaling; Redis for caching, rate limiting, and presence.",
+        "Built skychat — LLM/RAG assistant grounded on solar fleet documentation and live device telemetry, embedding-driven retrieval with citation-backed answers for operators.",
+        "Prototyped gRPC for internal service-to-service comms, replacing ad-hoc REST internals with typed contracts.",
+        "Authored Apache Airflow ETL pipelines aggregating fleet analytics into ClickHouse for BI consumption.",
+        "Implemented OAuth (Google, Apple, GitHub) with custom auth orchestration and JWT issuance.",
+        "Led UL 2900 / UL 2941 and ISO 27001 compliance initiatives, designing cryptographic enforcement, secure key management, and audit-ready logging for successful certification.",
+        "Modernized GraphQL infrastructure (600+ APIs) with telemetry and distributed tracing, improving observability by 50% and accelerating incident resolution by 30%.",
+        "Developed real-time solar analytics pipelines (shadow detection, dust analysis, PV anomaly detection), increasing fleet-wide energy efficiency by 15%.",
+        "Implemented partial OpenADR 2.0 client/server in Go for grid-demand-response interop."
+      ]
+    },
+    {
+      "company": "GoSpeed Logistics",
+      "company_url": "https://www.linkedin.com/company/go-speed-logistics",
+      "role": "IT Lead / Technical Architect",
+      "location": "Remote, Canada",
+      "start": "2024-12",
+      "end": null,
+      "current": true,
+      "tags": ["saas", "multi-tenant", "logistics", "leadership", "kubernetes", "terraform", "stripe", "rag", "microservices"],
+      "bullets": [
+        "Joined as first engineer and architected multi-tenant logistics SaaS platform serving enterprise clients across Canada; scaled team 1 → 5 contributors and shipped real-time tracking, route optimization, and white-label dashboards.",
+        "Built multi-schema, multi-organization architecture supporting client-specific dashboards, workflows, and white-label operations without code duplication.",
+        "Decomposed platform into microservices isolating tracking, billing, carrier integrations, and dispatch domains.",
+        "Provisioned AWS infrastructure as code with Terraform; orchestrated services on Kubernetes for predictable rollouts and isolation.",
+        "Stood up Prometheus + Grafana observability stack with SLO-based alerting; cut incident MTTR via dashboards and structured tracing.",
+        "Integrated UPS, USPS, DHL, CanadaPost, Purolator carriers and Shopify, WooCommerce, Amazon, eBay, Walmart e-commerce platforms for order ingestion, tracking, and automated fulfillment.",
+        "Implemented real-time delivery tracking, route optimization, and automated driver assignment over WebSockets — operational efficiency +40%, delivery delays -25%, handling 500+ orders/day across 100+ drivers.",
+        "Shipped Stripe payments integration covering merchant billing and transactional fee collection.",
+        "Built LLM-powered natural-language shipment search over historical orders.",
+        "Designed role-based access, multi-subdomain routing, and secure API-first integrations; OAuth (Google/Apple/GitHub) plus custom flows.",
+        "Led CI/CD, monitoring, and observability setup; 99.9% uptime under frequent releases."
+      ]
+    },
+    {
+      "company": "Softteams a/s",
+      "company_url": "https://www.linkedin.com/company/softteams-a-s/",
+      "role": "Full Stack Engineer",
+      "location": "Islamabad, Pakistan",
+      "start": "2023-12",
+      "end": "2024-11",
+      "current": false,
+      "tags": ["fullstack", "leadership", "compliance", "elixir", "phoenix", "ci-cd"],
+      "bullets": [
+        "Led 5-engineer team to deliver 12 production features in 6 months, increasing engineering throughput by 30%.",
+        "Owned architecture and delivery of 90-day EFRAG reporting MVP, reducing report generation time by 35% and improving client satisfaction by 20%.",
+        "Built containerized CI/CD pipelines (Docker + GitHub Actions), cutting deployment failures by 40% and accelerating release cycles by 50%.",
+        "Partnered with product stakeholders to translate compliance requirements into scalable backend services and Phoenix LiveViews / REST APIs."
+      ]
+    },
+    {
+      "company": "InvoZone Pvt. Ltd.",
+      "company_url": "https://www.linkedin.com/company/invozone/",
+      "role": "Software Engineer",
+      "location": "Lahore, Pakistan",
+      "start": "2021-07",
+      "end": "2023-05",
+      "current": false,
+      "tags": ["elixir", "phoenix", "postgresql", "react", "websockets", "video"],
+      "bullets": [
+        "Delivered 7 high-impact solutions in cross-functional team using Elixir, Phoenix, PostgreSQL, React.js — product quality +40%, platform sales +15% within 4 months.",
+        "Developed proprietary video conferencing solution using Phoenix Channels and WebRTC, cutting costs 60% by eliminating third-party SDKs and improving internal communication efficiency 35%.",
+        "Mentored intern via weekly code reviews and knowledge-sharing sessions — productivity +20%, enabled full-time placement."
+      ]
+    },
+    {
+      "company": "EastWest Soft",
+      "company_url": "https://www.eastwestsoft.com/",
+      "role": "Python Developer",
+      "location": "Sahiwal, Pakistan",
+      "start": "2020-08",
+      "end": "2021-06",
+      "current": false,
+      "tags": ["python", "automation", "ml", "data"],
+      "bullets": [
+        "Engineered automation suite for food chain — productivity +23%.",
+        "Co-built Anti-Theft System using ML algorithms — cash losses -80%.",
+        "Co-led taskforce for org-wide data warehouse migration by developing Python3 tooling under tight company-wide deadline."
+      ]
+    },
+    {
+      "company": "Freelance / Consulting",
+      "company_url": null,
+      "role": "Senior Software Engineer",
+      "location": "Remote",
+      "start": "2019-10",
+      "end": null,
+      "current": true,
+      "tags": ["consulting", "backend", "automation", "mobile", "frontend"],
+      "bullets": [
+        "Delivered 50+ production systems across US, EU, MENA markets — 30 backend services, 15 automation systems, 5 mobile apps.",
+        "Designed secure, scalable architectures reducing client infrastructure costs up to 60%.",
+        "Maintained 95%+ long-term client retention through technical consulting and system reliability.",
+        "Shipped Stripe payments integration on multiple client engagements."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "institution": "COMSATS University Islamabad",
+      "institution_url": "https://www.comsats.edu.pk/",
+      "degree": "BS",
+      "field": "Computer Science",
+      "start": "2016",
+      "end": "2020",
+      "location": "Islamabad, Pakistan",
+      "gpa": null,
+      "honors": true
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Google IT Automation with Python",
+      "issuer": "Google",
+      "year": "2021",
+      "url": "https://coursera.org/share/587a89dc3fbae8e7f2fad6eae66c60c1"
+    },
+    {
+      "name": "Python for Everybody Specialization",
+      "issuer": "University of Michigan",
+      "year": "2020",
+      "url": "https://coursera.org/share/6931bef6f2f2630d3ff1321507342127"
+    }
+  ],
+  "skills": {
+    "languages": ["Elixir (OTP)", "Python", "JavaScript", "TypeScript", "SQL", "Bash", "Go (basic)"],
+    "frameworks": ["Phoenix", "Phoenix LiveView", "Phoenix Channels", "Absinthe (GraphQL)", "Broadway", "React.js", "Next.js", "Flutter", "Apache Airflow"],
+    "distributed_systems": [
+      "Event-Driven Architecture", "MQTT", "MQTTSN", "RabbitMQ", "Microservices",
+      "gRPC", "GraphQL at scale (Absinthe)", "REST API design", "High Availability",
+      "Real-Time Systems", "WebSockets", "IoT-to-Cloud Pipelines",
+      "emqtt / shared subscriptions", "Broadway / GenStage", "libcluster (BEAM clustering)"
+    ],
+    "security": [
+      "PKI", "Custom CA Design", "AWS KMS (HSM-backed signing)", "mTLS",
+      "X.509 / custom OID extensions", "OCSP/CRL", "Proof-of-Possession enrollment",
+      "Secure Key Provisioning", "Applied cryptography (AES-256-GCM, ECDH-ES, HKDF, AES-KW)",
+      "JWT (Guardian, ES512)", "Argon2 / TOTP 2FA", "OAuth 2.0",
+      "Custom auth flows (Google/Apple/GitHub)", "Mobile Attestation",
+      "Secure OTA / firmware delivery", "UL 2900/2941", "ISO 27001"
+    ],
+    "cloud_devops": [
+      "AWS", "GCP", "Kubernetes", "Docker", "Terraform", "GitHub Actions",
+      "Jenkins", "CI/CD", "Linux", "Nginx", "OpenResty", "WireGuard"
+    ],
+    "observability": [
+      "Prometheus", "Grafana", "Distributed Tracing", "Structured Logging"
+    ],
+    "databases": ["PostgreSQL", "Redis", "ClickHouse", "ScyllaDB (Xandra)", "Elasticsearch"],
+    "ai_ml": ["LLM integration", "RAG", "Embeddings", "Vector search"],
+    "payments_integrations": ["Stripe", "Carrier APIs (UPS, USPS, DHL, CanadaPost, Purolator)", "E-commerce APIs (Shopify, WooCommerce, Amazon, eBay, Walmart)"],
+    "leadership": [
+      "Team scaling 1→5", "Mentorship", "Cross-functional delivery",
+      "Compliance leadership"
+    ]
+  },
+  "projects": [
+    {
+      "name": "Deckspace",
+      "url": "https://gamespace.mughees.dev",
+      "stack": ["Flutter", "Dart"],
+      "summary": "Flutter mobile game (work in progress).",
+      "tags": ["mobile", "flutter", "side-project"]
+    },
+    {
+      "name": "Pure Sahiwal",
+      "url": "https://puresahiwal.com",
+      "stack": ["Next.js", "TypeScript", "React"],
+      "summary": "Next.js website built with TypeScript and React.",
+      "tags": ["frontend", "nextjs", "side-project"]
+    },
+    {
+      "name": "mughees.dev",
+      "url": "https://mughees.dev",
+      "stack": ["Next.js", "TypeScript", "React"],
+      "summary": "Personal portfolio site.",
+      "tags": ["frontend", "nextjs", "side-project"]
+    }
+  ],
+  "publications": [],
+  "awards": [],
+  "common_answers": {
+    "elevator_pitch": null,
+    "why_leaving_current": null,
+    "biggest_achievement": null,
+    "weakness": null,
+    "questions_for_interviewer": null
+  }
+}
