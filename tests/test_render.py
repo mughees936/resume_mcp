@@ -23,3 +23,18 @@ def test_escape_unicode_dashes_and_quotes():
 
 def test_escape_strips_other_non_ascii():
     assert _escape("piñata café") == "piata caf"  # ñ, é dropped
+
+
+from resume_mcp.render import _fmt_date_range
+
+
+def test_date_range_current():
+    assert _fmt_date_range("2024-11", None, True) == "Nov 2024 - Present"
+
+
+def test_date_range_closed():
+    assert _fmt_date_range("2023-12", "2024-11", False) == "Dec 2023 - Nov 2024"
+
+
+def test_date_range_year_only():
+    assert _fmt_date_range("2016", "2020", False) == "2016 - 2020"
