@@ -20,10 +20,13 @@ def compile_resume(
     output_dir: Path,
     template_name: str | None = None,
     timeout_seconds: int = 60,
+    keep_history: bool = False,
 ) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    base = f"{_slugify(company)}_{_slugify(role)}_{ts}"
+    base = f"{_slugify(company)}_{_slugify(role)}"
+    if keep_history:
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        base = f"{base}_{ts}"
     tex_path = output_dir / f"{base}.tex"
     pdf_path = output_dir / f"{base}.pdf"
     log_path = output_dir / f"{base}.log"
