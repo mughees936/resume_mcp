@@ -194,3 +194,13 @@ def _jd_coverage(resume_plain: str, jd_text: str | None) -> dict | None:
     matched = [t for t in candidates if t in resume_tokens]
     missing = [t for t in candidates if t not in resume_tokens][:40]
     return {"matched": matched, "missing": missing}
+
+
+def _score(errors: list[dict], warnings: list[dict], jd_coverage: dict | None) -> int:
+    structural = 100 - 20 * len(errors) - 3 * len(warnings)
+    structural = max(0, min(100, structural))
+    if jd_coverage is None:
+        return structural
+    total = len(jd_coverage["matched"]) + len(jd_coverage["missing"])
+    cov_pct = 100 if total == 0 else round(100 * len(jd_coverage["matched"]) / total)
+    return max(0, min(100, round(0.7 * structural + 0.3 * cov_pct)))

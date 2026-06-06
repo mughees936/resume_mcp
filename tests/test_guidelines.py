@@ -154,3 +154,24 @@ def test_jd_coverage_matched_and_missing():
 
 def test_jd_coverage_none_without_jd():
     assert _jd_coverage("anything", None) is None
+
+
+# ---------- Task 9: score ----------
+from resume_mcp.guidelines import _score
+
+
+def test_score_fewer_errors_scores_higher():
+    one_err = _score([{"rule": "weak_verb"}], [], None)
+    no_err = _score([], [], None)
+    assert no_err > one_err
+
+
+def test_score_higher_coverage_scores_higher():
+    low = _score([], [], {"matched": ["a"], "missing": ["b", "c", "d"]})
+    high = _score([], [], {"matched": ["a", "b", "c"], "missing": ["d"]})
+    assert high > low
+
+
+def test_score_clamped_0_100():
+    assert _score([{"rule": "x"}] * 20, [], None) == 0
+    assert _score([], [], None) == 100
