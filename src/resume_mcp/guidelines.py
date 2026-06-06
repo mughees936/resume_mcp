@@ -35,3 +35,30 @@ def _plain(s: str) -> str:
     s = _BRACE_RE.sub(" ", s)
     s = s.replace("\x00", "&")
     return _WS_RE.sub(" ", s).strip()
+
+
+WEAK_OPENERS = (
+    "responsible for",
+    "worked on",
+    "helped",
+    "assisted",
+    "various",
+    "tasked with",
+    "duties included",
+)
+
+
+def _check_weak_verbs(bullets: list[str]) -> list[dict]:
+    findings = []
+    for b in bullets:
+        plain = _plain(b).lower().removeprefix("item ").lstrip()
+        for phrase in WEAK_OPENERS:
+            if plain.startswith(phrase):
+                findings.append({
+                    "rule": "weak_verb",
+                    "message": f"Bullet opens with weak/passive phrase '{phrase}'. "
+                               "Lead with a strong action verb.",
+                    "evidence": _plain(b)[:80],
+                })
+                break
+    return findings

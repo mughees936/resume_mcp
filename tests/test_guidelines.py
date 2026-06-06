@@ -38,3 +38,18 @@ def test_role_blocks_only_with_bullets():
     roles = _role_blocks(_content_regions(SAMPLE))
     # the education customcventry has no \item, so only 1 role block with bullets
     assert len(roles) == 1
+
+
+# ---------- Task 2: weak-verb check ----------
+from resume_mcp.guidelines import _check_weak_verbs
+
+
+def test_weak_verb_fires_on_responsible_for():
+    findings = _check_weak_verbs([r"\item Responsible for managing servers."])
+    assert findings and findings[0]["rule"] == "weak_verb"
+    assert "Responsible for" in findings[0]["evidence"]
+
+
+def test_weak_verb_passes_strong_opener():
+    findings = _check_weak_verbs([r"\item \textbf{Architected} a PKI."])
+    assert findings == []
