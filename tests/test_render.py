@@ -63,8 +63,8 @@ def test_render_skills_default_order_and_labels():
     assert "Security Engineering:" in tex
     assert "PKI, mTLS" in tex
     assert "Languages:" in tex
-    # leadership not in default order -> omitted
-    assert "Mentorship" not in tex
+    # default order now = all categories present in the profile
+    assert "Mentorship" in tex
 
 
 def test_render_skills_respects_spec_order_subset():
@@ -77,6 +77,28 @@ def test_render_skills_escapes_values():
     p = {"skills": {"security": ["A & B"]}}
     tex = _render_skills(p, None)
     assert r"A \& B" in tex
+
+
+from resume_mcp.render import _skill_label
+
+
+def test_skill_label_resolution_order():
+    profile = {"skill_labels": {"robotics": "Robotics & Control"}}
+    # profile-supplied label wins, and is escaped
+    assert _skill_label(profile, "robotics") == r"Robotics \& Control"
+    # built-in known key keeps its pre-escaped label
+    assert _skill_label({}, "cloud_devops") == "Cloud \\& DevOps"
+    # unknown key with no label -> humanized
+    assert _skill_label({}, "data_engineering") == "Data Engineering"
+
+
+def test_render_skills_uses_profile_order_and_custom_label():
+    profile = {"skills": {"robotics": ["ROS", "Gazebo"], "languages": ["Python"]},
+               "skill_labels": {"robotics": "Robotics"}}
+    tex = _render_skills(profile, None)
+    assert "Robotics:" in tex
+    assert "ROS, Gazebo" in tex
+    assert tex.index("Robotics:") < tex.index("Languages:")  # profile order preserved
 
 
 from resume_mcp.render import _render_header, _render_summary, _display_url

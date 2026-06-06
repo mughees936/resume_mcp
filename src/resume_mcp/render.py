@@ -76,22 +76,29 @@ _SKILL_LABELS = {
     "payments_integrations": "Payments \\& Integrations",
     "leadership": "Leadership",
 }
-_DEFAULT_SKILLS_ORDER = [
-    "security", "distributed_systems", "cloud_devops", "observability",
-    "databases", "ai_ml", "languages", "frameworks",
-]
+def _humanize(key: str) -> str:
+    return key.replace("_", " ").title()
+
+
+def _skill_label(profile: dict, key: str) -> str:
+    custom = profile.get("skill_labels", {}).get(key)
+    if custom:
+        return _escape(custom)
+    if key in _SKILL_LABELS:
+        return _SKILL_LABELS[key]
+    return _escape(_humanize(key))
 
 
 def _render_skills(profile: dict, spec: dict | None) -> str:
     spec = spec or {}
-    order = spec.get("skills_order") or _DEFAULT_SKILLS_ORDER
     skills = profile.get("skills", {})
+    order = spec.get("skills_order") or list(skills.keys())
     lines = []
     for key in order:
         vals = skills.get(key)
         if not vals:
             continue
-        label = _SKILL_LABELS.get(key, key.replace("_", " ").title())
+        label = _skill_label(profile, key)
         joined = _escape(", ".join(vals))
         lines.append(
             f"\\textbf{{\\normalsize{{{label}:}}}}{{\\normalsize{{ {joined}}}}}"
