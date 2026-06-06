@@ -65,18 +65,18 @@
       "current": true,
       "tags": ["backend", "iot", "security", "pki", "kms", "cryptography", "mtls", "graphql", "elixir", "distributed-systems", "kubernetes", "rag"],
       "bullets": [
-        "Architected a KMS-backed device PKI + mTLS securing 20K+ IoT devices: CA private key held non-exportable in AWS KMS (ECDSA P-521 / ES512, FIPS 140-2 L3), with all X.509 issuance, CRL, and OCSP signing brokered through kms:Sign — zero key material on disk.",
+        "Architected a KMS-backed device PKI + mTLS securing 20K+ IoT devices: CA private key held non-exportable in AWS KMS (ECDSA P-521 / ES512, FIPS 140-2 L3), with all X.509 issuance, CRL, and OCSP signing brokered through kms:Sign, with zero key material on disk.",
         "Built code-driven certificate revocation: KMS-signed status changes trigger instant truststore updates and push atomic revocations to all affected devices, enforced at the mTLS layer with zero downtime (99.99% uptime).",
-        "Served application-signed CRL and OCSP responses (signed via kms:Sign), stored in S3 and distributed through the ALB — revocation checked at the edge with no key material exposed.",
-        "Engineered per-device-bound secure firmware + config OTA: AES-256-GCM payloads with content keys wrapped via ECDH-ES (P-521) + HKDF-SHA512 + RFC 3394 AES-KW (ECDH-ES+A256KW) and S3 SSE-KMS at rest — end-to-end confidentiality that survives URL or byte interception.",
+        "Served application-signed CRL and OCSP responses (signed via kms:Sign), stored in S3 and distributed through the ALB, with revocation checked at the edge with no key material exposed.",
+        "Engineered per-device-bound secure firmware + config OTA: AES-256-GCM payloads with content keys wrapped via ECDH-ES (P-521) + HKDF-SHA512 + RFC 3394 AES-KW (ECDH-ES+A256KW) and S3 SSE-KMS at rest, giving end-to-end confidentiality that survives URL or byte interception.",
         "Built nonce-based Proof-of-Possession device enrollment and a custom X.509 extension binding leaf certificates to authorized system serials (private OID), hardening the device-to-cloud trust chain.",
         "Implemented Guardian JWT auth with asymmetric ES512 signing and a 12-role RBAC model; Argon2 password hashing with transparent Bcrypt migration, TOTP 2FA, and brute-force lockout / OTP rate limiting.",
-        "Built the Absinthe GraphQL API and the MQTT ingest path (emqtt shared subscriptions → Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
+        "Built the Absinthe GraphQL API and the MQTT ingest path (emqtt shared subscriptions feeding Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
         "Reduced telemetry from 800MB to 3MB per system (99.6% reduction) via custom MQTT/MQTTSN compression, lowering bandwidth costs ~70% and improving latency by 40%.",
-        "Migrated event backbone from Kafka to MQTT/MQTTSN + RabbitMQ, simplifying ops and improving message reliability under intermittent connectivity.",
+        "Migrated the device event stream from legacy HTTPS/WebSocket interfaces to MQTT/MQTTSN + RabbitMQ, improving message reliability under intermittent connectivity and simplifying operations.",
         "Designed multi-tier telemetry storage: ClickHouse for analytics queries; ScyllaDB for high-throughput inverter time-series ingest at fleet scale.",
         "Deployed services on Kubernetes with rolling deploys and horizontal autoscaling; Redis for caching, rate limiting, and presence.",
-        "Built skychat — LLM/RAG assistant grounded on solar fleet documentation and live device telemetry, embedding-driven retrieval with citation-backed answers for operators.",
+        "Built skychat, an LLM/RAG assistant grounded on solar fleet documentation and live device telemetry, embedding-driven retrieval with citation-backed answers for operators.",
         "Prototyped gRPC for internal service-to-service comms, replacing ad-hoc REST internals with typed contracts.",
         "Authored Apache Airflow ETL pipelines aggregating fleet analytics into ClickHouse for BI consumption.",
         "Implemented OAuth (Google, Apple, GitHub) with custom auth orchestration and JWT issuance.",
@@ -96,13 +96,13 @@
       "current": true,
       "tags": ["saas", "multi-tenant", "logistics", "leadership", "kubernetes", "terraform", "stripe", "rag", "microservices"],
       "bullets": [
-        "Joined as first engineer and architected multi-tenant logistics SaaS platform serving enterprise clients across Canada; scaled team 1 → 5 contributors and shipped real-time tracking, route optimization, and white-label dashboards.",
+        "Joined as first engineer and architected multi-tenant logistics SaaS platform serving enterprise clients across Canada; scaled team from 1 to 5 contributors and shipped real-time tracking, route optimization, and white-label dashboards.",
         "Built multi-schema, multi-organization architecture supporting client-specific dashboards, workflows, and white-label operations without code duplication.",
         "Decomposed platform into microservices isolating tracking, billing, carrier integrations, and dispatch domains.",
         "Provisioned AWS infrastructure as code with Terraform; orchestrated services on Kubernetes for predictable rollouts and isolation.",
         "Stood up Prometheus + Grafana observability stack with SLO-based alerting; cut incident MTTR via dashboards and structured tracing.",
         "Integrated UPS, USPS, DHL, CanadaPost, Purolator carriers and Shopify, WooCommerce, Amazon, eBay, Walmart e-commerce platforms for order ingestion, tracking, and automated fulfillment.",
-        "Implemented real-time delivery tracking, route optimization, and automated driver assignment over WebSockets — operational efficiency +40%, delivery delays -25%, handling 500+ orders/day across 100+ drivers.",
+        "Implemented real-time delivery tracking, route optimization, and automated driver assignment over WebSockets, improving operational efficiency 40% and cutting delivery delays 25%, handling 500+ orders/day across 100+ drivers.",
         "Shipped Stripe payments integration covering merchant billing and transactional fee collection.",
         "Built LLM-powered natural-language shipment search over historical orders.",
         "Designed role-based access, multi-subdomain routing, and secure API-first integrations; OAuth (Google/Apple/GitHub) plus custom flows.",
@@ -135,9 +135,9 @@
       "current": false,
       "tags": ["elixir", "phoenix", "postgresql", "react", "websockets", "video"],
       "bullets": [
-        "Delivered 7 high-impact solutions in cross-functional team using Elixir, Phoenix, PostgreSQL, React.js — product quality +40%, platform sales +15% within 4 months.",
+        "Delivered 7 high-impact solutions in cross-functional team using Elixir, Phoenix, PostgreSQL, React.js, lifting product quality 40% and platform sales 15% within 4 months.",
         "Developed proprietary video conferencing solution using Phoenix Channels and WebRTC, cutting costs 60% by eliminating third-party SDKs and improving internal communication efficiency 35%.",
-        "Mentored intern via weekly code reviews and knowledge-sharing sessions — productivity +20%, enabled full-time placement."
+        "Mentored intern via weekly code reviews and knowledge-sharing sessions, lifting productivity 20% and enabling full-time placement."
       ]
     },
     {
@@ -150,8 +150,8 @@
       "current": false,
       "tags": ["python", "automation", "ml", "data"],
       "bullets": [
-        "Engineered automation suite for food chain — productivity +23%.",
-        "Co-built Anti-Theft System using ML algorithms — cash losses -80%.",
+        "Engineered automation suite for food chain, lifting productivity 23%.",
+        "Co-built Anti-Theft System using ML algorithms, cutting cash losses 80%.",
         "Co-led taskforce for org-wide data warehouse migration by developing Python3 tooling under tight company-wide deadline."
       ]
     },
@@ -165,7 +165,7 @@
       "current": true,
       "tags": ["consulting", "backend", "automation", "mobile", "frontend"],
       "bullets": [
-        "Delivered 50+ production systems across US, EU, MENA markets — 30 backend services, 15 automation systems, 5 mobile apps.",
+        "Delivered 50+ production systems across US, EU, MENA markets: 30 backend services, 15 automation systems, 5 mobile apps.",
         "Designed secure, scalable architectures reducing client infrastructure costs up to 60%.",
         "Maintained 95%+ long-term client retention through technical consulting and system reliability.",
         "Shipped Stripe payments integration on multiple client engagements."
@@ -227,7 +227,7 @@
     "ai_ml": ["LLM integration", "RAG", "Embeddings", "Vector search"],
     "payments_integrations": ["Stripe", "Carrier APIs (UPS, USPS, DHL, CanadaPost, Purolator)", "E-commerce APIs (Shopify, WooCommerce, Amazon, eBay, Walmart)"],
     "leadership": [
-      "Team scaling 1→5", "Mentorship", "Cross-functional delivery",
+      "Team scaling 1 to 5", "Mentorship", "Cross-functional delivery",
       "Compliance leadership"
     ]
   },

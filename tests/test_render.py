@@ -17,7 +17,7 @@ def test_escape_backslash_and_carets():
 
 
 def test_escape_unicode_dashes_and_quotes():
-    assert _escape("end — to — end") == "end --- to --- end"
+    assert _escape("end — to — end") == "end - to - end"
     assert _escape("‘q’ “r”") == "'q' \"r\""
 
 
