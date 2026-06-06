@@ -104,3 +104,20 @@ def test_ats_unsafe_tabular_in_content():
 def test_ats_safe_clean_content_passes():
     findings = _check_ats_safe(r"\section{X} Cut latency 40\% via mTLS.")
     assert findings == []
+
+
+# ---------- Task 6: length checks ----------
+from resume_mcp.guidelines import _check_length
+
+
+def test_length_blocks_overlong_bullet():
+    long_bullet = r"\item " + ("word " * 60)  # ~300 chars plain
+    errors, warnings = _check_length([long_bullet], total_chars=500)
+    assert any(f["rule"] == "length" for f in errors)
+
+
+def test_length_warns_on_big_total_only():
+    short = r"\item Cut latency 40\%."
+    errors, warnings = _check_length([short], total_chars=9000)
+    assert errors == []
+    assert any(f["rule"] == "length_total" for f in warnings)

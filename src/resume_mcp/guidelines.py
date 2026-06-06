@@ -105,6 +105,31 @@ def _check_ats_safe(content: str) -> list[dict]:
     return findings
 
 
+_MAX_BULLET_CHARS = 240
+_MAX_TOTAL_CHARS = 8000  # ~2-page plain-text proxy
+
+
+def _check_length(bullets: list[str], total_chars: int) -> tuple[list[dict], list[dict]]:
+    errors, warnings = [], []
+    for b in bullets:
+        plain = _plain(b).removeprefix("item ").strip()
+        if len(plain) > _MAX_BULLET_CHARS:
+            errors.append({
+                "rule": "length",
+                "message": f"Bullet exceeds {_MAX_BULLET_CHARS} chars (~2 lines). "
+                           "Tighten to one impact per bullet.",
+                "evidence": plain[:80] + "...",
+            })
+    if total_chars > _MAX_TOTAL_CHARS:
+        warnings.append({
+            "rule": "length_total",
+            "message": f"Content ~{total_chars} chars may exceed 2 pages. "
+                       "Consider trimming older roles.",
+            "evidence": f"{total_chars} chars",
+        })
+    return errors, warnings
+
+
 _FIRST_PERSON_RE = re.compile(r"\b(I|[Ww]e|[Mm]y|[Oo]ur|[Mm]e)\b")
 
 
