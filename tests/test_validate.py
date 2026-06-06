@@ -51,3 +51,19 @@ def test_empty_bullets_is_warning():
     p = _good(); p["experiences"][0]["bullets"] = []
     r = validate(p)
     assert any("bullet" in w["message"].lower() for w in r["warnings"])
+
+
+def test_structural_error_surfaced_via_validate():
+    p = _good(); p["contact"] = {}
+    r = validate(p)
+    assert any(e["field"] == "contact.email" for e in r["errors"]), r["errors"]
+
+
+def test_semantic_and_structural_both_present():
+    p = _good()
+    p["experiences"][0]["end"] = "2020-01"   # start 2024-01 > end -> semantic
+    p["experiences"][0]["current"] = False
+    del p["contact"]["email"]                # structural
+    r = validate(p)
+    assert any("start" in e["message"].lower() for e in r["errors"])
+    assert any(e["field"] == "contact.email" for e in r["errors"])
