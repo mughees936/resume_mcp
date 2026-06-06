@@ -193,9 +193,11 @@ def list_applications(
 
 def _apply(result_profile: dict) -> dict:
     store.save(result_profile)
+    report = validate(result_profile)
     return {
         "ok": True,
-        "warnings": validate(result_profile)["warnings"],
+        "errors": report["errors"],
+        "warnings": report["warnings"],
         "status": interview.profile_status(result_profile),
     }
 
