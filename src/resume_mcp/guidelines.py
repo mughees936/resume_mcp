@@ -143,3 +143,29 @@ def _check_first_person(content: str) -> list[dict]:
         "message": "First-person pronouns found; resumes use implied subject.",
         "evidence": ", ".join(hits),
     }]
+
+
+BANNED_BUZZWORDS = (
+    "synergy",
+    "rockstar",
+    "ninja",
+    "go-getter",
+    "think outside the box",
+    "team player",
+    "hard worker",
+    "detail-oriented",
+)
+
+
+def _check_buzzwords(content: str) -> list[dict]:
+    plain = _plain(content).lower()
+    findings = []
+    for word in BANNED_BUZZWORDS:
+        if word in plain:
+            findings.append({
+                "rule": "buzzword",
+                "message": f"Buzzword '{word}' adds no signal. Replace with a "
+                           "concrete, evidenced claim.",
+                "evidence": word,
+            })
+    return findings

@@ -121,3 +121,19 @@ def test_length_warns_on_big_total_only():
     errors, warnings = _check_length([short], total_chars=9000)
     assert errors == []
     assert any(f["rule"] == "length_total" for f in warnings)
+
+
+# ---------- Task 7: buzzword check ----------
+from resume_mcp.guidelines import _check_buzzwords
+
+
+def test_buzzword_fires():
+    findings = _check_buzzwords("A rockstar ninja who loves synergy.")
+    rules = {f["rule"] for f in findings}
+    assert rules == {"buzzword"}
+    assert len(findings) == 3
+
+
+def test_buzzword_clean_passes():
+    findings = _check_buzzwords("Architected a KMS-backed PKI.")
+    assert findings == []
