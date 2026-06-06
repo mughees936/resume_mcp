@@ -77,13 +77,12 @@
         "Designed multi-tier telemetry storage: ClickHouse for analytics queries; ScyllaDB for high-throughput inverter time-series ingest at fleet scale.",
         "Deployed services on Kubernetes with rolling deploys and horizontal autoscaling; Redis for caching, rate limiting, and presence.",
         "Built skychat, an LLM/RAG assistant grounded on solar fleet documentation and live device telemetry, embedding-driven retrieval with citation-backed answers for operators.",
-        "Prototyped gRPC for internal service-to-service comms, replacing ad-hoc REST internals with typed contracts.",
+        "Prototyped typed-contract service interop: gRPC for internal service-to-service comms (replacing ad-hoc REST internals) and a partial OpenADR 2.0 client/server in Go for grid-demand-response.",
         "Authored Apache Airflow ETL pipelines aggregating fleet analytics into ClickHouse for BI consumption.",
         "Implemented OAuth (Google, Apple, GitHub) with custom auth orchestration and JWT issuance.",
         "Led UL 2900 / UL 2941 and ISO 27001 compliance initiatives, designing cryptographic enforcement, secure key management, and audit-ready logging for successful certification.",
         "Modernized GraphQL infrastructure (600+ APIs) with telemetry and distributed tracing, improving observability by 50% and accelerating incident resolution by 30%.",
-        "Developed real-time solar analytics pipelines (shadow detection, dust analysis, PV anomaly detection), increasing fleet-wide energy efficiency by 15%.",
-        "Implemented partial OpenADR 2.0 client/server in Go for grid-demand-response interop."
+        "Developed real-time solar analytics pipelines (shadow detection, dust analysis, PV anomaly detection), increasing fleet-wide energy efficiency by 15%."
       ]
     },
     {
