@@ -220,7 +220,7 @@
       "Jenkins", "CI/CD", "Linux", "Nginx", "OpenResty", "WireGuard"
     ],
     "observability": [
-      "Prometheus", "Grafana", "Distributed Tracing", "Structured Logging"
+      "Prometheus", "Grafana", "Loki", "Promtail", "Alertmanager", "Distributed Tracing", "Structured Logging"
     ],
     "databases": ["PostgreSQL", "Redis", "ClickHouse", "ScyllaDB (Xandra)", "Elasticsearch"],
     "ai_ml": ["LLM integration", "RAG", "Embeddings", "Vector search"],
