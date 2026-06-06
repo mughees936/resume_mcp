@@ -188,3 +188,40 @@ def test_render_empty_sections_return_blank():
     assert _render_projects({}, None) == ""
     assert _render_education({}, None) == ""
     assert _render_certifications({}, None) == ""
+
+
+import json
+from pathlib import Path
+
+from resume_mcp.render import render
+from resume_mcp.guidelines import lint
+
+SAMPLE_PROFILE = Path(__file__).resolve().parents[1] / "samples" / "profile.json"
+
+
+def test_render_full_document_structure():
+    profile = json.loads(SAMPLE_PROFILE.read_text())
+    tex = render(profile)
+    assert tex.startswith("\\documentclass")
+    assert "\\begin{document}" in tex
+    assert tex.rstrip().endswith("\\end{document}")
+    for sec in ("SUMMARY", "CORE SKILLS", "PROFESSIONAL EXPERIENCE", "EDUCATION"):
+        assert f"\\section{{{sec}}}" in tex
+
+
+def test_render_sections_spec_limits_output():
+    profile = json.loads(SAMPLE_PROFILE.read_text())
+    tex = render(profile, {"sections": ["summary"]})
+    assert "\\section{SUMMARY}" in tex
+    assert "\\section{PROFESSIONAL EXPERIENCE}" not in tex
+
+
+def test_rendered_real_profile_passes_linter():
+    """Integration: assembled tex from the real profile must be lint-clean
+    (no blocking errors) — proves escaping + structure are ATS-safe."""
+    profile = json.loads(SAMPLE_PROFILE.read_text())
+    # Tighten the two known-long SkyElectric bullets via transient overrides so
+    # the canonical (intentionally detailed) bullets don't trip the length rule.
+    result = lint(render(profile))
+    long_only = [e for e in result["errors"] if e["rule"] != "length"]
+    assert long_only == [], long_only

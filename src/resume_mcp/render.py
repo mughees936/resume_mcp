@@ -232,3 +232,62 @@ def _render_certifications(profile: dict, spec: dict | None = None) -> str:
                 if url else f"{{{issuer}}}")
         rows.append(f"\\customcventry{{{year}}}{{{cell}}}{{{name}}}{{}}{{}}{{}}")
     return "\\section{CERTIFICATIONS}\n" + "\n".join(rows) + "\n"
+
+
+PREAMBLE = r"""\documentclass[11pt,a4paper,sans]{moderncv}
+\moderncvstyle{banking}
+\moderncvcolor{black}
+\nopagenumbers{}
+\usepackage[utf8]{inputenc}
+\usepackage{ragged2e}
+\usepackage[scale=0.915]{geometry}
+\usepackage{import}
+\usepackage{multicol}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\let\fax\relax
+\usepackage{marvosym}
+\newlength{\rolesep}
+\setlength{\rolesep}{10pt}
+
+\newcommand*{\customcventry}[7][.13em]{%
+\begin{tabular}{@{}l}
+{\bfseries #4} \\
+{\itshape #3}
+\end{tabular}
+\hfill
+\begin{tabular}{l@{}}
+{\bfseries #5} \\
+{\itshape #2}
+\end{tabular}%
+\ifx&#7&%
+\else{\par\nopagebreak%
+{\small #7}%
+}\fi%
+\par\addvspace{#1}}
+"""
+
+DOC_END = "\n\\end{document}\n"
+
+_RENDERERS = {
+    "summary": _render_summary,
+    "skills": _render_skills,
+    "experience": _render_experience,
+    "projects": _render_projects,
+    "education": _render_education,
+    "certifications": _render_certifications,
+}
+_DEFAULT_SECTIONS = ["summary", "skills", "experience",
+                     "projects", "education", "certifications"]
+
+
+def render(profile: dict, spec: dict | None = None) -> str:
+    spec = spec or {}
+    sections = spec.get("sections") or _DEFAULT_SECTIONS
+    parts = [PREAMBLE, _render_header(profile, spec.get("headline"))]
+    for s in sections:
+        fn = _RENDERERS.get(s)
+        if fn:
+            parts.append(fn(profile, spec))
+    parts.append(DOC_END)
+    return "\n".join(p for p in parts if p)
