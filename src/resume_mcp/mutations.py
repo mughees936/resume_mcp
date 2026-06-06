@@ -65,3 +65,73 @@ def set_headline(profile, headline) -> dict:
     p = copy.deepcopy(profile)
     p.setdefault("identity", {})["headline"] = headline
     return p
+
+
+def _exp(p, index):
+    exps = p.get("experiences", [])
+    _require(0 <= index < len(exps), f"experiences[{index}]", "index out of range")
+    return exps[index]
+
+
+def add_experience(profile, company, role, start, *, end=None, current=False,
+                   location=None, company_url=None, tags=None, bullets=None) -> dict:
+    _require(company and str(company).strip(), "company", "required")
+    _require(role and str(role).strip(), "role", "required")
+    _require(start and str(start).strip(), "start", "required")
+    _check_date(start, "start")
+    _check_date(end, "end")
+    p = copy.deepcopy(profile)
+    p.setdefault("experiences", []).append({
+        "company": company, "role": role, "start": start, "end": end,
+        "current": bool(current), "location": location, "company_url": company_url,
+        "tags": tags or [], "bullets": bullets or [],
+    })
+    return p
+
+
+def update_experience(profile, index, *, company=None, role=None, start=None,
+                      end=None, current=None, location=None, company_url=None,
+                      tags=None, bullets=None) -> dict:
+    p = copy.deepcopy(profile)
+    e = _exp(p, index)
+    _check_date(start, "start")
+    _check_date(end, "end")
+    for k, v in (("company", company), ("role", role), ("start", start), ("end", end),
+                 ("current", current), ("location", location),
+                 ("company_url", company_url), ("tags", tags), ("bullets", bullets)):
+        if v is not None:
+            e[k] = v
+    return p
+
+
+def remove_experience(profile, index) -> dict:
+    p = copy.deepcopy(profile)
+    _exp(p, index)
+    p["experiences"].pop(index)
+    return p
+
+
+def add_bullet(profile, exp_index, text) -> dict:
+    _require(text and str(text).strip(), "bullet", "required")
+    p = copy.deepcopy(profile)
+    _exp(p, exp_index).setdefault("bullets", []).append(text)
+    return p
+
+
+def update_bullet(profile, exp_index, bullet_index, text) -> dict:
+    _require(text and str(text).strip(), "bullet", "required")
+    p = copy.deepcopy(profile)
+    bl = _exp(p, exp_index).setdefault("bullets", [])
+    _require(0 <= bullet_index < len(bl),
+             f"experiences[{exp_index}].bullets[{bullet_index}]", "index out of range")
+    bl[bullet_index] = text
+    return p
+
+
+def remove_bullet(profile, exp_index, bullet_index) -> dict:
+    p = copy.deepcopy(profile)
+    bl = _exp(p, exp_index).setdefault("bullets", [])
+    _require(0 <= bullet_index < len(bl),
+             f"experiences[{exp_index}].bullets[{bullet_index}]", "index out of range")
+    bl.pop(bullet_index)
+    return p
