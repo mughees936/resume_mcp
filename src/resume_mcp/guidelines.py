@@ -204,3 +204,74 @@ def _score(errors: list[dict], warnings: list[dict], jd_coverage: dict | None) -
     total = len(jd_coverage["matched"]) + len(jd_coverage["missing"])
     cov_pct = 100 if total == 0 else round(100 * len(jd_coverage["matched"]) / total)
     return max(0, min(100, round(0.7 * structural + 0.3 * cov_pct)))
+
+
+RESUME_GUIDELINES = """\
+RESUME GUIDELINES (follow strictly when drafting tex_content)
+
+CONTENT
+- Lead every bullet with a strong action verb and the impact/result first.
+- Quantify: every role must show numbers (%, $, counts, scale, latency, uptime).
+- One impact per bullet; keep each bullet to <= 2 lines (~240 chars).
+- Use STAR shape (Situation/Task -> Action -> measurable Result), compressed.
+
+HONESTY (HARD RULE)
+- Never fabricate a skill, tool, metric, title, or responsibility.
+- Mirror the job description's terminology ONLY where the claim is true.
+- A JD keyword you do not actually have is left as a gap. Do not invent it.
+
+FORBIDDEN
+- Weak/passive openers: Responsible for, Worked on, Helped, Assisted, Various,
+  Tasked with, Duties included.
+- Buzzwords: synergy, rockstar, ninja, go-getter, think outside the box,
+  team player, hard worker, detail-oriented.
+- First-person pronouns (I, we, my, our, me). Use implied subject.
+
+FORMAT (ATS-SAFE)
+- ASCII only in content, or proper LaTeX escapes (\\&, \\%, ---, $\\rightarrow$).
+- No tables/multicol inside content sections; use itemize bullets.
+- Keep to <= 2 pages; trim or compress older roles first.
+- One clear title per role; avoid implying multiple concurrent full-time jobs.
+
+The linter in tailor_resume enforces the FORBIDDEN and FORMAT rules as hard
+blocks and reports JD coverage as advisory. Fix all reported errors and retry.
+"""
+
+
+def lint(tex_content: str, jd_text: str | None = None) -> dict:
+    try:
+        content = _content_regions(tex_content)
+        bullets = _bullets(content)
+        roles = _role_blocks(content)
+        errors: list[dict] = []
+        warnings: list[dict] = []
+        errors += _check_weak_verbs(bullets)
+        errors += _check_quantification(roles)
+        errors += _check_first_person(content)
+        errors += _check_ats_safe(content)
+        len_errors, len_warnings = _check_length(bullets, total_chars=len(_plain(content)))
+        errors += len_errors
+        warnings += len_warnings
+        errors += _check_buzzwords(content)
+        jd_coverage = _jd_coverage(_plain(content), jd_text)
+        if jd_coverage and jd_coverage["missing"]:
+            warnings.append({
+                "rule": "jd_coverage",
+                "message": "JD terms not found in resume (add only if genuinely true): "
+                           + ", ".join(jd_coverage["missing"][:15]),
+                "evidence": f"{len(jd_coverage['matched'])} matched / "
+                            f"{len(jd_coverage['missing'])} missing",
+            })
+        return {
+            "errors": errors,
+            "warnings": warnings,
+            "score": _score(errors, warnings, jd_coverage),
+            "jd_coverage": jd_coverage,
+        }
+    except Exception as exc:  # never crash the caller
+        return {
+            "errors": [],
+            "warnings": [{"rule": "lint_error", "message": str(exc), "evidence": ""}],
+            "score": 0,
+            "jd_coverage": None,
+        }

@@ -175,3 +175,56 @@ def test_score_higher_coverage_scores_higher():
 def test_score_clamped_0_100():
     assert _score([{"rule": "x"}] * 20, [], None) == 0
     assert _score([], [], None) == 100
+
+
+# ---------- Task 10: lint() orchestrator + RESUME_GUIDELINES ----------
+from resume_mcp.guidelines import lint, RESUME_GUIDELINES
+
+
+GOOD = r"""
+\section{SUMMARY}
+Security engineer with 7+ years.
+\section{EXPERIENCE}
+\customcventry{2024}{}{Senior Engineer,}{Remote}{}{
+\begin{itemize}
+\item \textbf{Architected} a KMS-backed PKI securing 20K+ devices.
+\item Cut telemetry 99.6\% via custom compression.
+\end{itemize}}
+"""
+
+BAD = r"""
+\section{EXPERIENCE}
+\customcventry{2024}{}{Engineer,}{Remote}{}{
+\begin{itemize}
+\item Responsible for various tasks; I am a rockstar.
+\end{itemize}}
+"""
+
+
+def test_lint_good_resume_no_errors():
+    result = lint(GOOD)
+    assert result["errors"] == []
+    assert result["score"] >= 90
+    assert result["jd_coverage"] is None
+
+
+def test_lint_bad_resume_collects_errors():
+    result = lint(BAD)
+    rules = {f["rule"] for f in result["errors"]}
+    assert {"weak_verb", "first_person", "buzzword", "quantification"} <= rules
+    assert result["score"] < 60
+
+
+def test_lint_with_jd_populates_coverage():
+    result = lint(GOOD, jd_text="Need Kubernetes and PKI experience.")
+    assert result["jd_coverage"] is not None
+    assert "kubernetes" in result["jd_coverage"]["missing"]
+
+
+def test_lint_never_raises_on_garbage():
+    result = lint("\\section{} not really latex {{{")
+    assert "errors" in result and "score" in result
+
+
+def test_guidelines_text_mentions_no_fabrication():
+    assert "fabricat" in RESUME_GUIDELINES.lower() or "true" in RESUME_GUIDELINES.lower()
