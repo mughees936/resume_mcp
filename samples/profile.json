@@ -73,7 +73,7 @@
         "Implemented Guardian JWT auth with asymmetric ES512 signing and a 12-role RBAC model; Argon2 password hashing with transparent Bcrypt migration, TOTP 2FA, and brute-force lockout / OTP rate limiting.",
         "Built the Absinthe GraphQL API and the MQTT ingest path (emqtt shared subscriptions feeding Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
         "Reduced telemetry from 800MB to 3MB per system (99.6% reduction) via custom MQTT/MQTTSN compression, lowering bandwidth costs ~70% and improving latency by 40%.",
-        "Migrated the device event stream from legacy HTTPS/WebSocket interfaces to MQTT/MQTTSN + RabbitMQ, improving message reliability under intermittent connectivity and simplifying operations.",
+        "Migrated the device event stream from legacy HTTPS/WebSocket interfaces to MQTT/MQTTSN, with Broadway pipelines handling stats ingestion, improving message reliability under intermittent connectivity and simplifying operations.",
         "Designed multi-tier telemetry storage: ClickHouse for analytics queries; ScyllaDB for high-throughput inverter time-series ingest at fleet scale.",
         "Deployed services on Kubernetes with rolling deploys and horizontal autoscaling; Redis for caching, rate limiting, and presence.",
         "Built skychat, an LLM/RAG assistant grounded on solar fleet documentation and live device telemetry, embedding-driven retrieval with citation-backed answers for operators.",
