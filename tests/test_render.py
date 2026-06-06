@@ -25,6 +25,11 @@ def test_escape_strips_other_non_ascii():
     assert _escape("piñata café") == "piata caf"  # ñ, é dropped
 
 
+def test_escape_maps_arrows_to_ascii():
+    assert _escape("team 1 → 5") == "team 1 -> 5"
+    assert _escape("subs → Broadway") == "subs -> Broadway"
+
+
 from resume_mcp.render import _fmt_date_range
 
 
