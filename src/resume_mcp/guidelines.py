@@ -28,6 +28,14 @@ def _role_blocks(content: str) -> list[str]:
     return [b for b in _ROLE_RE.findall(content) if "\\item" in b]
 
 
+def _experience_bullets(content: str) -> list[str]:
+    """Bullets inside experience role blocks only (excludes summary/skills itemize)."""
+    out: list[str] = []
+    for role in _role_blocks(content):
+        out.extend(_bullets(role))
+    return out
+
+
 def _plain(s: str) -> str:
     """Strip LaTeX commands/braces to readable text. Preserve escaped ampersand."""
     s = s.replace(_LATEX_AMP, "\x00")
@@ -246,15 +254,15 @@ blocks and reports JD coverage as advisory. Fix all reported errors and retry.
 def lint(tex_content: str, jd_text: str | None = None) -> dict:
     try:
         content = _content_regions(tex_content)
-        bullets = _bullets(content)
         roles = _role_blocks(content)
+        exp_bullets = _experience_bullets(content)
         errors: list[dict] = []
         warnings: list[dict] = []
-        errors += _check_weak_verbs(bullets)
+        errors += _check_weak_verbs(exp_bullets)
         errors += _check_quantification(roles)
         errors += _check_first_person(content)
         errors += _check_ats_safe(content)
-        len_errors, len_warnings = _check_length(bullets, total_chars=len(_plain(content)))
+        len_errors, len_warnings = _check_length(exp_bullets, total_chars=len(_plain(content)))
         errors += len_errors
         warnings += len_warnings
         errors += _check_buzzwords(content)

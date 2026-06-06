@@ -4,6 +4,7 @@ from resume_mcp.guidelines import (
     _content_regions,
     _bullets,
     _role_blocks,
+    _experience_bullets,
     _plain,
     _check_weak_verbs,
     _check_quantification,
@@ -225,3 +226,80 @@ def test_jd_coverage_trailing_punctuation_normalized():
     assert "terraform" in cov["matched"]
     assert "jenkins" not in cov["missing"]
     assert "terraform" not in cov["missing"]
+
+
+# ---------- Task 16: scope length+weak_verb to experience bullets only ----------
+
+# A tex with only a SUMMARY itemize item and a SKILLS itemize item each > 240 chars,
+# but no experience (customcventry) section at all.
+_SUMMARY_SKILLS_ONLY = (
+    r"\section{SUMMARY}"
+    r"\begin{itemize}\item "
+    + ("word " * 60)  # ~300 chars — exceeds _MAX_BULLET_CHARS
+    + r"\end{itemize}"
+    r"\section{CORE SKILLS}"
+    r"\begin{itemize}\item Security Engineering: "
+    + ("PKI mTLS TLS SIEM SOAR " * 15)  # another long item
+    + r"\end{itemize}"
+)
+
+
+def test_summary_and_skills_long_item_not_flagged_as_length():
+    result = lint(_SUMMARY_SKILLS_ONLY)
+    length_errors = [e for e in result["errors"] if e["rule"] == "length"]
+    assert length_errors == [], f"Unexpected length errors: {length_errors}"
+
+
+def test_long_experience_bullet_still_flagged():
+    long_bullet = "Architected and deployed " + ("a very important secure system " * 10)
+    tex = (
+        r"\section{EXPERIENCE}"
+        r"\customcventry{}{}{Eng,}{R}{}{"
+        r"\begin{itemize}\item "
+        + long_bullet  # >240 chars, has a 40% metric embedded
+        + r" achieving 40\% improvement\end{itemize}}"
+    )
+    result = lint(tex)
+    length_errors = [e for e in result["errors"] if e["rule"] == "length"]
+    assert length_errors, "Expected a length error for a long experience bullet"
+
+
+def test_weak_verb_only_in_experience():
+    # SUMMARY itemize with a weak opener — must NOT fire weak_verb
+    summary_only = (
+        r"\section{SUMMARY}"
+        r"\begin{itemize}\item Responsible for overseeing security strategy.\end{itemize}"
+    )
+    result_summary = lint(summary_only)
+    weak_errors_summary = [e for e in result_summary["errors"] if e["rule"] == "weak_verb"]
+    assert weak_errors_summary == [], (
+        f"weak_verb should not fire on summary itemize: {weak_errors_summary}"
+    )
+
+    # Same phrase inside an experience role — MUST fire weak_verb
+    experience = (
+        r"\section{EXPERIENCE}"
+        r"\customcventry{2024}{}{Eng,}{Remote}{}{"
+        r"\begin{itemize}\item Responsible for overseeing security strategy.\end{itemize}}"
+    )
+    result_exp = lint(experience)
+    weak_errors_exp = [e for e in result_exp["errors"] if e["rule"] == "weak_verb"]
+    assert weak_errors_exp, "weak_verb should fire when the phrase is inside an experience role"
+
+
+def test_experience_bullets_returns_only_role_block_bullets():
+    tex = (
+        r"\section{SUMMARY}"
+        r"\begin{itemize}\item Summary bullet one.\end{itemize}"
+        r"\section{EXPERIENCE}"
+        r"\customcventry{2024}{}{Eng,}{Remote}{}{"
+        r"\begin{itemize}"
+        r"\item \textbf{Architected} a PKI securing 20K+ devices."
+        r"\item Cut latency 40\%."
+        r"\end{itemize}}"
+    )
+    content = _content_regions(tex)
+    bullets = _experience_bullets(content)
+    # Only the 2 experience bullets — the summary bullet is excluded
+    assert len(bullets) == 2
+    assert all("Architected" in b or "Cut latency" in b for b in bullets)
