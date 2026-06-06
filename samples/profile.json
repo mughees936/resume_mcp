@@ -283,7 +283,8 @@
       "Tesla",
       "Swoosh",
       "Horde",
-      "Quantum"
+      "Quantum",
+      "Membrane (WebRTC)"
     ],
     "distributed_systems": [
       "Event-Driven Architecture",
@@ -397,12 +398,13 @@
         "TypeScript",
         "Flutter"
       ],
-      "summary": "Real-time multiplayer card-game platform: Elixir/Phoenix umbrella backend with a pluggable pure-function game engine (deterministic replay + fuzz testing, Channels/Presence, WebRTC voice, Horde-clustered game processes), plus React 19/TypeScript and Flutter clients.",
+      "summary": "Real-time multiplayer card-game platform: Elixir/Phoenix umbrella backend with a pluggable pure-function game engine (deterministic replay + fuzz testing, Channels/Presence, Horde-clustered game processes) and Membrane-powered WebRTC voice/video delivered to React 19/TypeScript web and Flutter mobile clients.",
       "tags": [
         "elixir",
         "otp",
         "distributed",
         "realtime",
+        "webrtc",
         "side-project"
       ]
     },
