@@ -235,9 +235,10 @@ def _render_education(profile: dict, spec: dict | None = None) -> str:
     for e in eds:
         inst = _escape(e.get("institution", ""))
         url = e.get("institution_url", "")
-        deg = _escape(f"{e.get('degree') or ''} in {e.get('field') or ''}".strip())
+        deg = _escape(" in ".join(p for p in (e.get("degree"), e.get("field")) if p))
         loc = _escape(e.get("location", ""))
-        yrs = _escape(f"{e.get('start') or ''}-{e.get('end') or ''}")
+        s, en = e.get("start"), e.get("end")
+        yrs = _escape(f"{s}-{en}" if s and en else (s or en or ""))
         cell = _link_cell(url, inst)
         rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
     return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"

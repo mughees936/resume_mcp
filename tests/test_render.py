@@ -305,3 +305,11 @@ def test_education_years_are_escaped():
                         "location": "L", "start": "20}{x", "end": "2020"}]}
     tex = _render_education(p, None)
     assert "20}{x" not in tex
+
+
+def test_render_education_sparse_no_orphan_connectors():
+    p = {"education": [{"institution": "MIT"}]}  # no degree/field/dates
+    tex = _render_education(p, None)
+    assert "MIT" in tex
+    assert "in" not in tex.replace("\\begin", "").replace("\\section", "")  # no orphan ' in '
+    assert "{-}" not in tex  # no orphan date dash
