@@ -83,3 +83,24 @@ def test_first_person_fires():
 def test_first_person_ignores_us_market_acronyms():
     findings = _check_first_person("Delivered systems across US, EU, MENA markets.")
     assert findings == []
+
+
+# ---------- Task 5: ATS-safety check ----------
+from resume_mcp.guidelines import _check_ats_safe
+
+
+def test_ats_unsafe_non_ascii_in_content():
+    findings = _check_ats_safe(r"\section{X} Built a piñata pipeline.")
+    rules = {f["rule"] for f in findings}
+    assert "ats_unsafe" in rules
+
+
+def test_ats_unsafe_tabular_in_content():
+    findings = _check_ats_safe(r"\section{X}\begin{tabular}{cc}a&b\end{tabular}")
+    rules = {f["rule"] for f in findings}
+    assert "ats_unsafe" in rules
+
+
+def test_ats_safe_clean_content_passes():
+    findings = _check_ats_safe(r"\section{X} Cut latency 40\% via mTLS.")
+    assert findings == []

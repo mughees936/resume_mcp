@@ -82,6 +82,29 @@ def _check_weak_verbs(bullets: list[str]) -> list[dict]:
     return findings
 
 
+_TABULAR_RE = re.compile(r"\\begin\{tabular\}|\\begin\{multicols\}|\\multicolumn")
+
+
+def _check_ats_safe(content: str) -> list[dict]:
+    findings = []
+    non_ascii = sorted({ch for ch in content if ord(ch) > 127})
+    if non_ascii:
+        findings.append({
+            "rule": "ats_unsafe",
+            "message": "Non-ASCII characters in content break some ATS parsers. "
+                       "Use ASCII or proper LaTeX escapes.",
+            "evidence": " ".join(non_ascii)[:80],
+        })
+    if _TABULAR_RE.search(content):
+        findings.append({
+            "rule": "ats_unsafe",
+            "message": "tabular/multicol inside content is unreliable for ATS. "
+                       "Use itemize bullets.",
+            "evidence": "tabular/multicol in body",
+        })
+    return findings
+
+
 _FIRST_PERSON_RE = re.compile(r"\b(I|[Ww]e|[Mm]y|[Oo]ur|[Mm]e)\b")
 
 
