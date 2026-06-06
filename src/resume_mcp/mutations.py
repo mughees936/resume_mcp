@@ -135,3 +135,101 @@ def remove_bullet(profile, exp_index, bullet_index) -> dict:
              f"experiences[{exp_index}].bullets[{bullet_index}]", "index out of range")
     bl.pop(bullet_index)
     return p
+
+
+def set_skill_category(profile, category, values) -> dict:
+    _require(category and str(category).strip(), "category", "required")
+    _require(isinstance(values, list) and all(isinstance(v, str) for v in values),
+             f"skills.{category}", "must be a list of strings")
+    p = copy.deepcopy(profile)
+    p.setdefault("skills", {})[category] = values
+    return p
+
+
+def remove_skill_category(profile, category) -> dict:
+    p = copy.deepcopy(profile)
+    _require(category in p.get("skills", {}), f"skills.{category}", "not found")
+    del p["skills"][category]
+    return p
+
+
+def set_skill_labels(profile, labels) -> dict:
+    _require(isinstance(labels, dict) and all(isinstance(v, str) for v in labels.values()),
+             "skill_labels", "must be a map of strings")
+    p = copy.deepcopy(profile)
+    p.setdefault("skill_labels", {}).update(labels)
+    return p
+
+
+def add_project(profile, name, *, url=None, stack=None, summary=None, tags=None) -> dict:
+    _require(name and str(name).strip(), "name", "required")
+    p = copy.deepcopy(profile)
+    p.setdefault("projects", []).append({
+        "name": name, "url": url, "stack": stack or [], "summary": summary,
+        "tags": tags or [],
+    })
+    return p
+
+
+def _proj(p, index):
+    projs = p.get("projects", [])
+    _require(0 <= index < len(projs), f"projects[{index}]", "index out of range")
+    return projs[index]
+
+
+def update_project(profile, index, *, name=None, url=None, stack=None,
+                   summary=None, tags=None) -> dict:
+    p = copy.deepcopy(profile)
+    pr = _proj(p, index)
+    for k, v in (("name", name), ("url", url), ("stack", stack),
+                 ("summary", summary), ("tags", tags)):
+        if v is not None:
+            pr[k] = v
+    return p
+
+
+def remove_project(profile, index) -> dict:
+    p = copy.deepcopy(profile)
+    _proj(p, index)
+    p["projects"].pop(index)
+    return p
+
+
+def add_education(profile, institution, *, degree=None, field=None, start=None,
+                  end=None, location=None, institution_url=None, honors=None) -> dict:
+    _require(institution and str(institution).strip(), "institution", "required")
+    _check_date(start, "start")
+    _check_date(end, "end")
+    p = copy.deepcopy(profile)
+    p.setdefault("education", []).append({
+        "institution": institution, "degree": degree, "field": field,
+        "start": start, "end": end, "location": location,
+        "institution_url": institution_url, "honors": honors,
+    })
+    return p
+
+
+def remove_education(profile, index) -> dict:
+    p = copy.deepcopy(profile)
+    eds = p.get("education", [])
+    _require(0 <= index < len(eds), f"education[{index}]", "index out of range")
+    eds.pop(index)
+    return p
+
+
+def add_certification(profile, name, issuer, *, year=None, url=None) -> dict:
+    _require(name and str(name).strip(), "name", "required")
+    _require(issuer and str(issuer).strip(), "issuer", "required")
+    p = copy.deepcopy(profile)
+    p.setdefault("certifications", []).append({
+        "name": name, "issuer": issuer, "year": year, "url": url,
+    })
+    return p
+
+
+def remove_certification(profile, index) -> dict:
+    p = copy.deepcopy(profile)
+    cs = p.get("certifications", [])
+    _require(0 <= index < len(cs), f"certifications[{index}]", "index out of range")
+    cs.pop(index)
+    return p

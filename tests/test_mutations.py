@@ -77,3 +77,37 @@ def test_bullets_add_update_remove():
     assert p["experiences"][0]["bullets"] == ["Built B better."]
     with pytest.raises(MutationError):
         m.remove_bullet(p, 0, 9)
+
+
+def test_skill_category_set_remove_and_labels():
+    p = m.set_skill_category(_empty(), "languages", ["Python", "Elixir"])
+    assert p["skills"]["languages"] == ["Python", "Elixir"]
+    p = m.set_skill_labels(p, {"languages": "Programming Languages"})
+    assert p["skill_labels"]["languages"] == "Programming Languages"
+    p = m.remove_skill_category(p, "languages")
+    assert "languages" not in p["skills"]
+    with pytest.raises(MutationError):
+        m.remove_skill_category(p, "nope")
+    with pytest.raises(MutationError):
+        m.set_skill_category(_empty(), "x", "not-a-list")
+
+
+def test_project_add_update_remove():
+    p = m.add_project(_empty(), "Site", url="https://x.dev", stack=["Next.js"])
+    assert p["projects"][0]["name"] == "Site"
+    p = m.update_project(p, 0, summary="A site.")
+    assert p["projects"][0]["summary"] == "A site."
+    p = m.remove_project(p, 0)
+    assert p["projects"] == []
+
+
+def test_education_and_certification():
+    p = m.add_education(_empty(), "MIT", degree="BS", field="CS", start="2016", end="2020")
+    assert p["education"][0]["institution"] == "MIT"
+    p = m.add_certification(p, "AWS SAA", "Amazon", year="2023")
+    assert p["certifications"][0]["issuer"] == "Amazon"
+    p = m.remove_education(p, 0)
+    p = m.remove_certification(p, 0)
+    assert p["education"] == [] and p["certifications"] == []
+    with pytest.raises(MutationError):
+        m.add_certification(_empty(), "X", "")  # missing issuer
