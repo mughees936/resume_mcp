@@ -105,14 +105,31 @@ def tailor_resume(
     company: str,
     role: str,
     template_name: str | None = None,
+    jd_text: str | None = None,
 ) -> dict:
-    """Write tex_content + run pdflatex; return paths or error+log_tail.
+    """Lint tex_content against resume guidelines, then compile to PDF.
 
-    The agent drafts tex_content using get_template + get_profile + JD context.
+    Blocking lint errors short-circuit (no compile). Pass jd_text for advisory
+    keyword-coverage scoring. The agent drafts tex_content using
+    get_resume_guidelines + get_template + get_profile + JD context.
     """
-    return compile_mod.compile_resume(
+    report = lint(tex_content, jd_text)
+    if report["errors"]:
+        return {
+            "rejected": True,
+            "errors": report["errors"],
+            "warnings": report["warnings"],
+            "score": report["score"],
+            "jd_coverage": report["jd_coverage"],
+            "message": "Resume rejected by guideline linter. Fix errors and retry.",
+        }
+    result = compile_mod.compile_resume(
         tex_content, company, role, get_config().output_dir, template_name
     )
+    result["warnings"] = report["warnings"]
+    result["score"] = report["score"]
+    result["jd_coverage"] = report["jd_coverage"]
+    return result
 
 
 @mcp.tool()
