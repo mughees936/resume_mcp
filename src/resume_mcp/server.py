@@ -7,6 +7,7 @@ from . import applications as apps_mod
 from . import compile as compile_mod
 from . import resume_tex as tex_mod
 from .config import Config
+from .guidelines import RESUME_GUIDELINES, lint
 from .matcher import match_field as match_field_impl
 from .profile import load_profile
 
@@ -86,6 +87,16 @@ def get_past_answer(question: str, min_similarity: float = 0.75) -> dict | None:
 def save_answer(question: str, answer: str, company: str | None = None) -> dict:
     """Persist a drafted answer for future reuse."""
     return answers_mod.save_answer(get_config().data_dir, question, answer, company)
+
+
+@mcp.tool()
+def get_resume_guidelines() -> str:
+    """Strict rules for drafting high-performing, ATS-safe resume tex_content.
+
+    Read this BEFORE drafting tex_content for tailor_resume. tailor_resume
+    enforces the forbidden/format rules as hard blocks.
+    """
+    return RESUME_GUIDELINES
 
 
 @mcp.tool()
