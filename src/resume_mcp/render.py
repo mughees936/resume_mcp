@@ -183,3 +183,52 @@ def _render_experience(profile: dict, spec: dict | None) -> str:
         return ""
     sep = "\n\\vspace{\\rolesep}\n\n"
     return "\\section{PROFESSIONAL EXPERIENCE}\n\n" + sep.join(blocks) + "\n"
+
+
+def _render_projects(profile: dict, spec: dict | None = None) -> str:
+    projs = profile.get("projects", [])
+    if not projs:
+        return ""
+    rows = []
+    for p in projs:
+        url = p.get("url", "")
+        name = _escape(p.get("name", ""))
+        stack = _escape(", ".join(p.get("stack", [])))
+        summ = _escape(p.get("summary", ""))
+        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{_escape(_display_url(url))}}}}}"
+                if url else "{}")
+        rows.append(f"\\customcventry{{}}{{{cell}}}{{{name}}}{{{stack}}}{{}}{{{summ}}}")
+    return "\\section{SELECTED PROJECTS}\n" + "\n".join(rows) + "\n"
+
+
+def _render_education(profile: dict, spec: dict | None = None) -> str:
+    eds = profile.get("education", [])
+    if not eds:
+        return ""
+    rows = []
+    for e in eds:
+        inst = _escape(e.get("institution", ""))
+        url = e.get("institution_url", "")
+        deg = _escape(f"{e.get('degree', '')} in {e.get('field', '')}".strip())
+        loc = _escape(e.get("location", ""))
+        yrs = f"{e.get('start', '')}-{e.get('end', '')}"
+        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{inst}}}}}"
+                if url else f"{{{inst}}}")
+        rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
+    return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"
+
+
+def _render_certifications(profile: dict, spec: dict | None = None) -> str:
+    certs = profile.get("certifications", [])
+    if not certs:
+        return ""
+    rows = []
+    for c in certs:
+        name = _escape(c.get("name", ""))
+        issuer = _escape(c.get("issuer", ""))
+        year = _escape(str(c.get("year", "")))
+        url = c.get("url", "")
+        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{issuer}}}}}"
+                if url else f"{{{issuer}}}")
+        rows.append(f"\\customcventry{{{year}}}{{{cell}}}{{{name}}}{{}}{{}}{{}}")
+    return "\\section{CERTIFICATIONS}\n" + "\n".join(rows) + "\n"

@@ -151,3 +151,40 @@ def test_experience_override_keys_may_be_strings():
     spec = {"bullets": {"Acme": [0]}, "bullet_overrides": {"Acme": {"0": "Str key."}}}
     tex = _render_experience(PROFILE_EXP, spec)
     assert "Str key." in tex
+
+
+from resume_mcp.render import (
+    _render_projects, _render_education, _render_certifications,
+)
+
+
+def test_render_projects():
+    p = {"projects": [{"name": "Site", "url": "https://x.dev/",
+                        "stack": ["Next.js", "TS"], "summary": "A & B site."}]}
+    tex = _render_projects(p, None)
+    assert "\\section{SELECTED PROJECTS}" in tex
+    assert "Site" in tex and "x.dev" in tex
+    assert r"A \& B site." in tex
+
+
+def test_render_education():
+    p = {"education": [{"institution": "COMSATS", "institution_url": "https://c.pk",
+                        "degree": "BS", "field": "CS", "location": "ISB",
+                        "start": "2016", "end": "2020"}]}
+    tex = _render_education(p, None)
+    assert "\\section{EDUCATION}" in tex
+    assert "COMSATS" in tex and "BS in CS" in tex and "2016-2020" in tex
+
+
+def test_render_certifications():
+    p = {"certifications": [{"name": "Auto", "issuer": "Google",
+                             "year": "2021", "url": "https://g.co"}]}
+    tex = _render_certifications(p, None)
+    assert "\\section{CERTIFICATIONS}" in tex
+    assert "Auto" in tex and "Google" in tex and "2021" in tex
+
+
+def test_render_empty_sections_return_blank():
+    assert _render_projects({}, None) == ""
+    assert _render_education({}, None) == ""
+    assert _render_certifications({}, None) == ""
