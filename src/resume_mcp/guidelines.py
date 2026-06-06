@@ -69,7 +69,7 @@ def _check_quantification(role_blocks: list[str]) -> list[dict]:
 def _check_weak_verbs(bullets: list[str]) -> list[dict]:
     findings = []
     for b in bullets:
-        plain = _plain(b).lower().removeprefix("item ").lstrip()
+        plain = _plain(b).lower().lstrip()
         for phrase in WEAK_OPENERS:
             if plain.startswith(phrase):
                 findings.append({
@@ -112,7 +112,7 @@ _MAX_TOTAL_CHARS = 8000  # ~2-page plain-text proxy
 def _check_length(bullets: list[str], total_chars: int) -> tuple[list[dict], list[dict]]:
     errors, warnings = [], []
     for b in bullets:
-        plain = _plain(b).removeprefix("item ").strip()
+        plain = _plain(b).strip()
         if len(plain) > _MAX_BULLET_CHARS:
             errors.append({
                 "rule": "length",
@@ -171,6 +171,7 @@ def _check_buzzwords(content: str) -> list[dict]:
     return findings
 
 
+# {2,} minimum intentionally drops 1-char language names (Go, R, C) to avoid single-letter noise — known, accepted limitation
 _TOKEN_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9+#.\-]{2,}")
 _STOPWORDS = frozenset("""
 the a an and or of for to in on with we you our your need needs require required
@@ -179,11 +180,15 @@ have has been their they them this that from into are is be as at by it its
 """.split())
 
 
+def _normalize_token(t: str) -> str:
+    return t.rstrip(".,;:!?")
+
+
 def _jd_coverage(resume_plain: str, jd_text: str | None) -> dict | None:
     if not jd_text:
         return None
-    resume_tokens = {t.lower() for t in _TOKEN_RE.findall(resume_plain)}
-    jd_tokens = [t.lower() for t in _TOKEN_RE.findall(jd_text)]
+    resume_tokens = {_normalize_token(t.lower()) for t in _TOKEN_RE.findall(resume_plain)}
+    jd_tokens = [_normalize_token(t.lower()) for t in _TOKEN_RE.findall(jd_text)]
     candidates: list[str] = []
     seen = set()
     for t in jd_tokens:
@@ -192,7 +197,7 @@ def _jd_coverage(resume_plain: str, jd_text: str | None) -> dict | None:
         seen.add(t)
         candidates.append(t)
     matched = [t for t in candidates if t in resume_tokens]
-    missing = [t for t in candidates if t not in resume_tokens][:40]
+    missing = [t for t in candidates if t not in resume_tokens]
     return {"matched": matched, "missing": missing}
 
 

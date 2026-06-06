@@ -1,6 +1,21 @@
 from __future__ import annotations
 
-from resume_mcp.guidelines import _content_regions, _bullets, _role_blocks, _plain
+from resume_mcp.guidelines import (
+    _content_regions,
+    _bullets,
+    _role_blocks,
+    _plain,
+    _check_weak_verbs,
+    _check_quantification,
+    _check_first_person,
+    _check_ats_safe,
+    _check_length,
+    _check_buzzwords,
+    _jd_coverage,
+    _score,
+    lint,
+    RESUME_GUIDELINES,
+)
 
 
 SAMPLE = r"""
@@ -41,9 +56,6 @@ def test_role_blocks_only_with_bullets():
 
 
 # ---------- Task 2: weak-verb check ----------
-from resume_mcp.guidelines import _check_weak_verbs
-
-
 def test_weak_verb_fires_on_responsible_for():
     findings = _check_weak_verbs([r"\item Responsible for managing servers."])
     assert findings and findings[0]["rule"] == "weak_verb"
@@ -56,9 +68,6 @@ def test_weak_verb_passes_strong_opener():
 
 
 # ---------- Task 3: quantification check ----------
-from resume_mcp.guidelines import _check_quantification
-
-
 def test_quantification_fails_role_without_numbers():
     role = r"\customcventry{}{}{Eng,}{X}{}{\item Built things. \item Did work.}"
     findings = _check_quantification([role])
@@ -72,9 +81,6 @@ def test_quantification_passes_role_with_metric():
 
 
 # ---------- Task 4: first-person check ----------
-from resume_mcp.guidelines import _check_first_person
-
-
 def test_first_person_fires():
     findings = _check_first_person("I built our platform for my team.")
     assert findings and findings[0]["rule"] == "first_person"
@@ -86,9 +92,6 @@ def test_first_person_ignores_us_market_acronyms():
 
 
 # ---------- Task 5: ATS-safety check ----------
-from resume_mcp.guidelines import _check_ats_safe
-
-
 def test_ats_unsafe_non_ascii_in_content():
     findings = _check_ats_safe(r"\section{X} Built a piñata pipeline.")
     rules = {f["rule"] for f in findings}
@@ -107,9 +110,6 @@ def test_ats_safe_clean_content_passes():
 
 
 # ---------- Task 6: length checks ----------
-from resume_mcp.guidelines import _check_length
-
-
 def test_length_blocks_overlong_bullet():
     long_bullet = r"\item " + ("word " * 60)  # ~300 chars plain
     errors, warnings = _check_length([long_bullet], total_chars=500)
@@ -124,9 +124,6 @@ def test_length_warns_on_big_total_only():
 
 
 # ---------- Task 7: buzzword check ----------
-from resume_mcp.guidelines import _check_buzzwords
-
-
 def test_buzzword_fires():
     findings = _check_buzzwords("A rockstar ninja who loves synergy.")
     rules = {f["rule"] for f in findings}
@@ -140,9 +137,6 @@ def test_buzzword_clean_passes():
 
 
 # ---------- Task 8: JD coverage ----------
-from resume_mcp.guidelines import _jd_coverage
-
-
 def test_jd_coverage_matched_and_missing():
     resume = "Built Kubernetes and Terraform pipelines on AWS."
     jd = "We need Kubernetes, Terraform, and Datadog experience on AWS."
@@ -157,9 +151,6 @@ def test_jd_coverage_none_without_jd():
 
 
 # ---------- Task 9: score ----------
-from resume_mcp.guidelines import _score
-
-
 def test_score_fewer_errors_scores_higher():
     one_err = _score([{"rule": "weak_verb"}], [], None)
     no_err = _score([], [], None)
@@ -178,9 +169,6 @@ def test_score_clamped_0_100():
 
 
 # ---------- Task 10: lint() orchestrator + RESUME_GUIDELINES ----------
-from resume_mcp.guidelines import lint, RESUME_GUIDELINES
-
-
 GOOD = r"""
 \section{SUMMARY}
 Security engineer with 7+ years.
@@ -227,4 +215,13 @@ def test_lint_never_raises_on_garbage():
 
 
 def test_guidelines_text_mentions_no_fabrication():
-    assert "fabricat" in RESUME_GUIDELINES.lower() or "true" in RESUME_GUIDELINES.lower()
+    assert "fabricat" in RESUME_GUIDELINES.lower()
+
+
+# ---------- Fix 1: JD token normalization (trailing punctuation) ----------
+def test_jd_coverage_trailing_punctuation_normalized():
+    cov = _jd_coverage("Used Jenkins, Terraform.", "Need Jenkins. And Terraform.")
+    assert "jenkins" in cov["matched"]
+    assert "terraform" in cov["matched"]
+    assert "jenkins" not in cov["missing"]
+    assert "terraform" not in cov["missing"]
