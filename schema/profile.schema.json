@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resume Profile",
+  "type": "object",
+  "required": ["identity", "contact"],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {"const": 1},
+    "identity": {
+      "type": "object",
+      "required": ["first_name", "last_name"],
+      "additionalProperties": true,
+      "properties": {
+        "first_name": {"type": "string", "minLength": 1},
+        "last_name": {"type": "string", "minLength": 1},
+        "preferred_name": {"type": ["string", "null"]},
+        "headline": {"type": ["string", "null"]},
+        "summary": {"type": ["string", "null"]},
+        "years_experience": {"type": ["integer", "null"]}
+      }
+    },
+    "contact": {
+      "type": "object",
+      "required": ["email"],
+      "additionalProperties": true,
+      "properties": {
+        "email": {"type": "string", "minLength": 1},
+        "phone": {"type": ["string", "null"]},
+        "phone_display": {"type": ["string", "null"]},
+        "city": {"type": ["string", "null"]},
+        "country": {"type": ["string", "null"]},
+        "country_code": {"type": ["string", "null"]},
+        "timezone": {"type": ["string", "null"]},
+        "linkedin": {"type": ["string", "null"]},
+        "github": {"type": ["string", "null"]},
+        "website": {"type": ["string", "null"]}
+      }
+    },
+    "experiences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["company", "role", "start"],
+        "additionalProperties": true,
+        "properties": {
+          "company": {"type": "string", "minLength": 1},
+          "role": {"type": "string", "minLength": 1},
+          "start": {"type": "string", "pattern": "^\\d{4}(-\\d{2})?$"},
+          "end": {"type": ["string", "null"], "pattern": "^\\d{4}(-\\d{2})?$"},
+          "current": {"type": "boolean"},
+          "location": {"type": ["string", "null"]},
+          "company_url": {"type": ["string", "null"]},
+          "tags": {"type": "array", "items": {"type": "string"}},
+          "bullets": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": true}
+    },
+    "certifications": {
+      "type": "array",
+      "items": {"type": "object", "additionalProperties": true}
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "name": {"type": "string"},
+          "url": {"type": ["string", "null"]},
+          "stack": {"type": "array", "items": {"type": "string"}},
+          "summary": {"type": ["string", "null"]},
+          "tags": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "skills": {
+      "type": "object",
+      "additionalProperties": {"type": "array", "items": {"type": "string"}}
+    },
+    "skill_labels": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "publications": {"type": "array"},
+    "awards": {"type": "array"}
+  }
+}
