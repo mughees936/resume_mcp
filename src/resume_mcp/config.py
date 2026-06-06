@@ -5,6 +5,8 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import store
+
 DEFAULT_CONFIG_PATH = Path.home() / ".resume-agent" / "config.json"
 
 
@@ -35,10 +37,7 @@ class Config:
             return Path(value).expanduser().resolve() if value else default
 
         return cls(
-            profile_path=resolve(
-                "RESUME_PROFILE_PATH", "profile_path",
-                repo_root / "samples" / "profile.json",
-            ),
+            profile_path=store.profile_path(),
             resume_tex_path=resolve(
                 "RESUME_TEX_PATH", "resume_tex_path",
                 repo_root / "samples" / "templates" / "master.tex",
