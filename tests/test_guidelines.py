@@ -137,3 +137,20 @@ def test_buzzword_fires():
 def test_buzzword_clean_passes():
     findings = _check_buzzwords("Architected a KMS-backed PKI.")
     assert findings == []
+
+
+# ---------- Task 8: JD coverage ----------
+from resume_mcp.guidelines import _jd_coverage
+
+
+def test_jd_coverage_matched_and_missing():
+    resume = "Built Kubernetes and Terraform pipelines on AWS."
+    jd = "We need Kubernetes, Terraform, and Datadog experience on AWS."
+    cov = _jd_coverage(resume, jd)
+    assert "kubernetes" in cov["matched"]
+    assert "terraform" in cov["matched"]
+    assert "datadog" in cov["missing"]
+
+
+def test_jd_coverage_none_without_jd():
+    assert _jd_coverage("anything", None) is None

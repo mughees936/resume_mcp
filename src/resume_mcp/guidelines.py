@@ -169,3 +169,28 @@ def _check_buzzwords(content: str) -> list[dict]:
                 "evidence": word,
             })
     return findings
+
+
+_TOKEN_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9+#.\-]{2,}")
+_STOPWORDS = frozenset("""
+the a an and or of for to in on with we you our your need needs require required
+experience years strong plus etc using will work role team building build across
+have has been their they them this that from into are is be as at by it its
+""".split())
+
+
+def _jd_coverage(resume_plain: str, jd_text: str | None) -> dict | None:
+    if not jd_text:
+        return None
+    resume_tokens = {t.lower() for t in _TOKEN_RE.findall(resume_plain)}
+    jd_tokens = [t.lower() for t in _TOKEN_RE.findall(jd_text)]
+    candidates: list[str] = []
+    seen = set()
+    for t in jd_tokens:
+        if t in _STOPWORDS or t in seen:
+            continue
+        seen.add(t)
+        candidates.append(t)
+    matched = [t for t in candidates if t in resume_tokens]
+    missing = [t for t in candidates if t not in resume_tokens][:40]
+    return {"matched": matched, "missing": missing}
