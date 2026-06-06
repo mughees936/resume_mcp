@@ -34,8 +34,14 @@
     "hybrid": true,
     "onsite": true,
     "willing_to_relocate": true,
-    "relocate_preferred": ["US", "EU"],
-    "employment_types": ["full_time", "contract"],
+    "relocate_preferred": [
+      "US",
+      "EU"
+    ],
+    "employment_types": [
+      "full_time",
+      "contract"
+    ],
     "salary": {
       "currency": "USD",
       "annual_min": 60000,
@@ -63,7 +69,20 @@
       "start": "2024-11",
       "end": null,
       "current": true,
-      "tags": ["backend", "iot", "security", "pki", "kms", "cryptography", "mtls", "graphql", "elixir", "distributed-systems", "kubernetes", "rag"],
+      "tags": [
+        "backend",
+        "iot",
+        "security",
+        "pki",
+        "kms",
+        "cryptography",
+        "mtls",
+        "graphql",
+        "elixir",
+        "distributed-systems",
+        "kubernetes",
+        "rag"
+      ],
       "bullets": [
         "Architected a KMS-backed device PKI + mTLS securing 20K+ IoT devices: CA private key held non-exportable in AWS KMS (ECDSA P-521 / ES512, FIPS 140-2 L3), with all X.509 issuance, CRL, and OCSP signing brokered through kms:Sign, with zero key material on disk.",
         "Built code-driven certificate revocation: KMS-signed status changes trigger instant truststore updates and push atomic revocations to all affected devices, enforced at the mTLS layer with zero downtime (99.99% uptime).",
@@ -71,8 +90,8 @@
         "Engineered per-device-bound secure firmware + config OTA: AES-256-GCM payloads with content keys wrapped via ECDH-ES (P-521) + HKDF-SHA512 + RFC 3394 AES-KW (ECDH-ES+A256KW) and S3 SSE-KMS at rest, giving end-to-end confidentiality that survives URL or byte interception.",
         "Built nonce-based Proof-of-Possession device enrollment and a custom X.509 extension binding leaf certificates to authorized system serials (private OID), hardening the device-to-cloud trust chain.",
         "Implemented Guardian JWT auth with asymmetric ES512 signing and a 12-role RBAC model; Argon2 password hashing with transparent Bcrypt migration, TOTP 2FA, and brute-force lockout / OTP rate limiting.",
-        "Built the Absinthe GraphQL API and the MQTT ingest path (emqtt shared subscriptions feeding Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
-        "Reduced telemetry from 800MB to 3MB per system (99.6% reduction) via custom MQTT/MQTTSN compression, lowering bandwidth costs ~70% and improving latency by 40%.",
+        "Built the Absinthe GraphQL API (with PII-redaction and geolocation middleware) and the MQTT ingest path (emqtt shared subscriptions feeding Broadway pipelines), with device-cert GraphQL middleware gating device-only operations.",
+        "Reduced telemetry from 800MB to 3MB per system (99.6% reduction) via binary MQTT packet parsing and zstd compression, lowering bandwidth costs ~70% and improving latency by 40%.",
         "Migrated the device event stream from legacy HTTPS/WebSocket interfaces to MQTT/MQTTSN, with Broadway pipelines handling stats ingestion, improving message reliability under intermittent connectivity and simplifying operations.",
         "Designed multi-tier telemetry storage: ClickHouse for analytics queries; ScyllaDB for high-throughput inverter time-series ingest at fleet scale.",
         "Deployed services on Kubernetes with rolling deploys and horizontal autoscaling; Redis for caching, rate limiting, and presence.",
@@ -80,7 +99,7 @@
         "Prototyped typed-contract service interop: gRPC for internal service-to-service comms (replacing ad-hoc REST internals) and a partial OpenADR 2.0 client/server in Go for grid-demand-response.",
         "Authored Apache Airflow ETL pipelines aggregating fleet analytics into ClickHouse for BI consumption.",
         "Implemented OAuth (Google, Apple, GitHub) with custom auth orchestration and JWT issuance.",
-        "Led UL 2900 / UL 2941 and ISO 27001 compliance initiatives, designing cryptographic enforcement, secure key management, and audit-ready logging for successful certification.",
+        "Led UL 2900 / UL 2941, ISO 27001, and IEC 62351-8 (power-systems security) compliance: cryptographic enforcement, device attestation (Apple App Attest, DeviceCheck, Google Play Integrity), RS256 JWT migration, secure key management, and audit-ready logging for successful certification.",
         "Modernized GraphQL infrastructure (600+ APIs) with telemetry and distributed tracing, improving observability by 50% and accelerating incident resolution by 30%.",
         "Developed real-time solar analytics pipelines (shadow detection, dust analysis, PV anomaly detection), increasing fleet-wide energy efficiency by 15%."
       ]
@@ -93,19 +112,32 @@
       "start": "2024-12",
       "end": null,
       "current": true,
-      "tags": ["saas", "multi-tenant", "logistics", "leadership", "kubernetes", "terraform", "stripe", "rag", "microservices"],
+      "tags": [
+        "saas",
+        "multi-tenant",
+        "logistics",
+        "leadership",
+        "wireguard",
+        "libcluster",
+        "pgbouncer",
+        "sre",
+        "triplex",
+        "stripe",
+        "microservices"
+      ],
       "bullets": [
         "Joined as first engineer and architected multi-tenant logistics SaaS platform serving enterprise clients across Canada; scaled team from 1 to 5 contributors and shipped real-time tracking, route optimization, and white-label dashboards.",
-        "Built multi-schema, multi-organization architecture supporting client-specific dashboards, workflows, and white-label operations without code duplication.",
+        "Built schema-per-tenant multi-organization architecture (Triplex) with Cloak field-level encryption, supporting client-specific dashboards, workflows, and white-label operations without code duplication.",
         "Decomposed platform into microservices isolating tracking, billing, carrier integrations, and dispatch domains.",
-        "Provisioned AWS infrastructure as code with Terraform; orchestrated services on Kubernetes for predictable rollouts and isolation.",
-        "Stood up Prometheus + Grafana observability stack with SLO-based alerting; cut incident MTTR via dashboards and structured tracing.",
-        "Integrated UPS, USPS, DHL, CanadaPost, Purolator carriers and Shopify, WooCommerce, Amazon, eBay, Walmart e-commerce platforms for order ingestion, tracking, and automated fulfillment.",
-        "Implemented real-time delivery tracking, route optimization, and automated driver assignment over WebSockets, improving operational efficiency 40% and cutting delivery delays 25%, handling 500+ orders/day across 100+ drivers.",
+        "Designed and operated a 6-node production fleet on a WireGuard mesh (bastion-only SSH, per-host firewall), running multi-node BEAM clustering (libcluster) and PgBouncer transaction pooling, with Jenkins-driven Elixir releases.",
+        "Stood up a self-hosted observability stack (Prometheus, Grafana, Loki, Alertmanager, GlitchTip) with a custom Phoenix /metrics exporter and Discord alerting; cut incident MTTR via dashboards and structured tracing.",
+        "Integrated UPS, USPS, DHL, Canada Post, Purolator, GLS, Shipday, and EasyPost carriers plus Shopify (Carrier Service app), WooCommerce, Amazon, eBay, and Walmart platforms for order ingestion, tracking, and automated fulfillment.",
+        "Implemented real-time delivery tracking, Mapbox-based route optimization, and automated driver assignment over WebSockets, improving operational efficiency 40% and cutting delivery delays 25%, handling 500+ orders/day across 100+ drivers.",
         "Shipped Stripe payments integration covering merchant billing and transactional fee collection.",
         "Built LLM-powered natural-language shipment search over historical orders.",
         "Designed role-based access, multi-subdomain routing, and secure API-first integrations; OAuth (Google/Apple/GitHub) plus custom flows.",
-        "Led CI/CD, monitoring, and observability setup; 99.9% uptime under frequent releases."
+        "Led CI/CD, monitoring, and observability setup; 99.9% uptime under frequent releases.",
+        "Hardened the nginx edge with scanner/bot blocking (444) and fail2ban jails, stopping thousands of scanner 404s/sec from reaching the application tier."
       ]
     },
     {
@@ -116,7 +148,14 @@
       "start": "2023-12",
       "end": "2024-11",
       "current": false,
-      "tags": ["fullstack", "leadership", "compliance", "elixir", "phoenix", "ci-cd"],
+      "tags": [
+        "fullstack",
+        "leadership",
+        "compliance",
+        "elixir",
+        "phoenix",
+        "ci-cd"
+      ],
       "bullets": [
         "Led 5-engineer team to deliver 12 production features in 6 months, increasing engineering throughput by 30%.",
         "Owned architecture and delivery of 90-day EFRAG reporting MVP, reducing report generation time by 35% and improving client satisfaction by 20%.",
@@ -132,7 +171,14 @@
       "start": "2021-07",
       "end": "2023-05",
       "current": false,
-      "tags": ["elixir", "phoenix", "postgresql", "react", "websockets", "video"],
+      "tags": [
+        "elixir",
+        "phoenix",
+        "postgresql",
+        "react",
+        "websockets",
+        "video"
+      ],
       "bullets": [
         "Delivered 7 high-impact solutions in cross-functional team using Elixir, Phoenix, PostgreSQL, React.js, lifting product quality 40% and platform sales 15% within 4 months.",
         "Developed proprietary video conferencing solution using Phoenix Channels and WebRTC, cutting costs 60% by eliminating third-party SDKs and improving internal communication efficiency 35%.",
@@ -147,7 +193,12 @@
       "start": "2020-08",
       "end": "2021-06",
       "current": false,
-      "tags": ["python", "automation", "ml", "data"],
+      "tags": [
+        "python",
+        "automation",
+        "ml",
+        "data"
+      ],
       "bullets": [
         "Engineered automation suite for food chain, lifting productivity 23%.",
         "Co-built Anti-Theft System using ML algorithms, cutting cash losses 80%.",
@@ -162,7 +213,13 @@
       "start": "2019-10",
       "end": null,
       "current": true,
-      "tags": ["consulting", "backend", "automation", "mobile", "frontend"],
+      "tags": [
+        "consulting",
+        "backend",
+        "automation",
+        "mobile",
+        "frontend"
+      ],
       "bullets": [
         "Delivered 50+ production systems across US, EU, MENA markets: 30 backend services, 15 automation systems, 5 mobile apps.",
         "Designed secure, scalable architectures reducing client infrastructure costs up to 60%.",
@@ -199,34 +256,133 @@
     }
   ],
   "skills": {
-    "languages": ["Elixir (OTP)", "Python", "JavaScript", "TypeScript", "SQL", "Bash", "Go (basic)"],
-    "frameworks": ["Phoenix", "Phoenix LiveView", "Phoenix Channels", "Absinthe (GraphQL)", "Broadway", "React.js", "Next.js", "Flutter", "Apache Airflow"],
+    "languages": [
+      "Elixir (OTP)",
+      "Python",
+      "JavaScript",
+      "TypeScript",
+      "SQL",
+      "Bash",
+      "Go (basic)"
+    ],
+    "frameworks": [
+      "Phoenix",
+      "Phoenix LiveView",
+      "Phoenix Channels",
+      "Absinthe (GraphQL)",
+      "Broadway",
+      "React.js",
+      "Next.js",
+      "Flutter",
+      "Apache Airflow",
+      "Ecto",
+      "Oban",
+      "Triplex",
+      "Cloak",
+      "Guardian",
+      "Tesla",
+      "Swoosh",
+      "Horde",
+      "Quantum"
+    ],
     "distributed_systems": [
-      "Event-Driven Architecture", "MQTT", "MQTTSN", "RabbitMQ", "Microservices",
-      "gRPC", "GraphQL at scale (Absinthe)", "REST API design", "High Availability",
-      "Real-Time Systems", "WebSockets", "IoT-to-Cloud Pipelines",
-      "emqtt / shared subscriptions", "Broadway / GenStage", "libcluster (BEAM clustering)"
+      "Event-Driven Architecture",
+      "MQTT",
+      "MQTTSN",
+      "RabbitMQ",
+      "Microservices",
+      "gRPC",
+      "GraphQL at scale (Absinthe)",
+      "REST API design",
+      "High Availability",
+      "Real-Time Systems",
+      "WebSockets",
+      "IoT-to-Cloud Pipelines",
+      "emqtt / shared subscriptions",
+      "Broadway / GenStage",
+      "libcluster (BEAM clustering)",
+      "Horde (distributed Registry/Supervisor)",
+      "BEAM clustering over WireGuard",
+      "VerneMQ / EMQX"
     ],
     "security": [
-      "PKI", "Custom CA Design", "AWS KMS (HSM-backed signing)", "mTLS",
-      "X.509 / custom OID extensions", "OCSP/CRL", "Proof-of-Possession enrollment",
-      "Secure Key Provisioning", "Applied cryptography (AES-256-GCM, ECDH-ES, HKDF, AES-KW)",
-      "JWT (Guardian, ES512)", "Argon2 / TOTP 2FA", "OAuth 2.0",
-      "Custom auth flows (Google/Apple/GitHub)", "Mobile Attestation",
-      "Secure OTA / firmware delivery", "UL 2900/2941", "ISO 27001"
+      "PKI",
+      "Custom CA Design",
+      "AWS KMS (HSM-backed signing)",
+      "mTLS",
+      "X.509 / custom OID extensions",
+      "OCSP/CRL",
+      "Proof-of-Possession enrollment",
+      "Secure Key Provisioning",
+      "Applied cryptography (AES-256-GCM, ECDH-ES, HKDF, AES-KW)",
+      "JWT (Guardian, ES512)",
+      "Argon2 / TOTP 2FA",
+      "OAuth 2.0",
+      "Custom auth flows (Google/Apple/GitHub)",
+      "Secure OTA / firmware delivery",
+      "UL 2900/2941",
+      "ISO 27001",
+      "Device Attestation (Apple App Attest, DeviceCheck, Google Play Integrity)",
+      "IEC 62351-8 (power-systems security)",
+      "Sobelow SAST",
+      "Field-level Encryption (Cloak)",
+      "GDPR / cross-border data residency"
     ],
     "cloud_devops": [
-      "AWS", "GCP", "Kubernetes", "Docker", "Terraform", "GitHub Actions",
-      "Jenkins", "CI/CD", "Linux", "Nginx", "OpenResty", "WireGuard"
+      "AWS",
+      "GCP",
+      "Kubernetes",
+      "Docker",
+      "GitHub Actions",
+      "Jenkins",
+      "CI/CD",
+      "Linux",
+      "Nginx",
+      "OpenResty",
+      "WireGuard",
+      "WireGuard mesh",
+      "Certbot / Let's Encrypt",
+      "Cloudflare",
+      "systemd"
     ],
     "observability": [
-      "Prometheus", "Grafana", "Loki", "Promtail", "Alertmanager", "Distributed Tracing", "Structured Logging"
+      "Prometheus",
+      "Grafana",
+      "Loki",
+      "Promtail",
+      "Alertmanager",
+      "Distributed Tracing",
+      "Structured Logging",
+      "GlitchTip",
+      "Phoenix Telemetry"
     ],
-    "databases": ["PostgreSQL", "Redis", "ClickHouse", "ScyllaDB (Xandra)", "Elasticsearch"],
-    "ai_ml": ["LLM integration", "RAG", "Embeddings", "Vector search"],
-    "payments_integrations": ["Stripe", "Carrier APIs (UPS, USPS, DHL, CanadaPost, Purolator)", "E-commerce APIs (Shopify, WooCommerce, Amazon, eBay, Walmart)"],
+    "databases": [
+      "PostgreSQL",
+      "Redis",
+      "ClickHouse",
+      "ScyllaDB (Xandra)",
+      "Elasticsearch",
+      "Cassandra / CQL",
+      "PgBouncer"
+    ],
+    "ai_ml": [
+      "LLM integration",
+      "RAG",
+      "Embeddings",
+      "Vector search"
+    ],
+    "payments_integrations": [
+      "Stripe",
+      "Carrier APIs (UPS, USPS, DHL, CanadaPost, Purolator)",
+      "E-commerce APIs (Shopify, WooCommerce, Amazon, eBay, Walmart)",
+      "Mapbox (routing / geocoding)",
+      "Google Workspace / Gmail API",
+      "Inverter cloud APIs (SolisCloud, Sungrow)"
+    ],
     "leadership": [
-      "Team scaling 1 to 5", "Mentorship", "Cross-functional delivery",
+      "Team scaling 1 to 5",
+      "Mentorship",
+      "Cross-functional delivery",
       "Compliance leadership"
     ]
   },
@@ -234,23 +390,51 @@
     {
       "name": "Deckspace",
       "url": "https://gamespace.mughees.dev",
-      "stack": ["Flutter", "Dart"],
-      "summary": "Flutter mobile game (work in progress).",
-      "tags": ["mobile", "flutter", "side-project"]
+      "stack": [
+        "Elixir",
+        "Phoenix",
+        "React",
+        "TypeScript",
+        "Flutter"
+      ],
+      "summary": "Real-time multiplayer card-game platform: Elixir/Phoenix umbrella backend with a pluggable pure-function game engine (deterministic replay + fuzz testing, Channels/Presence, WebRTC voice, Horde-clustered game processes), plus React 19/TypeScript and Flutter clients.",
+      "tags": [
+        "elixir",
+        "otp",
+        "distributed",
+        "realtime",
+        "side-project"
+      ]
     },
     {
       "name": "Pure Sahiwal",
       "url": "https://puresahiwal.com",
-      "stack": ["Next.js", "TypeScript", "React"],
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "React"
+      ],
       "summary": "Next.js website built with TypeScript and React.",
-      "tags": ["frontend", "nextjs", "side-project"]
+      "tags": [
+        "frontend",
+        "nextjs",
+        "side-project"
+      ]
     },
     {
       "name": "mughees.dev",
       "url": "https://mughees.dev",
-      "stack": ["Next.js", "TypeScript", "React"],
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "React"
+      ],
       "summary": "Personal portfolio site.",
-      "tags": ["frontend", "nextjs", "side-project"]
+      "tags": [
+        "frontend",
+        "nextjs",
+        "side-project"
+      ]
     }
   ],
   "publications": [],
