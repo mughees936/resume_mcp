@@ -1,0 +1,15 @@
+{
+  "$schema": "../schema/profile.schema.json",
+  "schema_version": 1,
+  "identity": {"first_name": "Your", "last_name": "Name", "headline": "", "summary": ""},
+  "contact": {"email": "you@example.com", "city": "", "linkedin": "", "github": "", "website": ""},
+  "experiences": [
+    {"company": "Company", "role": "Your Role", "start": "2023-01", "end": null,
+     "current": true, "location": "", "bullets": ["Built X, achieving Y."]}
+  ],
+  "education": [],
+  "certifications": [],
+  "projects": [],
+  "skills": {"languages": [], "frameworks": []},
+  "skill_labels": {}
+}

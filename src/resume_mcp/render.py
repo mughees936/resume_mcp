@@ -15,9 +15,11 @@ _ESC = {
 }
 
 
-def _escape(text: str) -> str:
+def _escape(text: str | None) -> str:
     """Make profile text safe + ATS-clean LaTeX. Char-by-char so introduced
     backslashes/braces are not re-processed."""
+    if text is None:
+        return ""
     for uni, rep in _NON_ASCII_MAP.items():
         text = text.replace(uni, rep)
     out = []
@@ -76,22 +78,29 @@ _SKILL_LABELS = {
     "payments_integrations": "Payments \\& Integrations",
     "leadership": "Leadership",
 }
-_DEFAULT_SKILLS_ORDER = [
-    "security", "distributed_systems", "cloud_devops", "observability",
-    "databases", "ai_ml", "languages", "frameworks",
-]
+def _humanize(key: str) -> str:
+    return key.replace("_", " ").title()
+
+
+def _skill_label(profile: dict, key: str) -> str:
+    custom = profile.get("skill_labels", {}).get(key)
+    if custom:
+        return _escape(custom)
+    if key in _SKILL_LABELS:
+        return _SKILL_LABELS[key]
+    return _escape(_humanize(key))
 
 
 def _render_skills(profile: dict, spec: dict | None) -> str:
     spec = spec or {}
-    order = spec.get("skills_order") or _DEFAULT_SKILLS_ORDER
     skills = profile.get("skills", {})
+    order = spec.get("skills_order") or list(skills.keys())
     lines = []
     for key in order:
         vals = skills.get(key)
         if not vals:
             continue
-        label = _SKILL_LABELS.get(key, key.replace("_", " ").title())
+        label = _skill_label(profile, key)
         joined = _escape(", ".join(vals))
         lines.append(
             f"\\textbf{{\\normalsize{{{label}:}}}}{{\\normalsize{{ {joined}}}}}"
@@ -226,9 +235,10 @@ def _render_education(profile: dict, spec: dict | None = None) -> str:
     for e in eds:
         inst = _escape(e.get("institution", ""))
         url = e.get("institution_url", "")
-        deg = _escape(f"{e.get('degree', '')} in {e.get('field', '')}".strip())
+        deg = _escape(" in ".join(p for p in (e.get("degree"), e.get("field")) if p))
         loc = _escape(e.get("location", ""))
-        yrs = _escape(f"{e.get('start', '')}-{e.get('end', '')}")
+        s, en = e.get("start"), e.get("end")
+        yrs = _escape(f"{s}-{en}" if s and en else (s or en or ""))
         cell = _link_cell(url, inst)
         rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
     return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"
@@ -242,7 +252,7 @@ def _render_certifications(profile: dict, spec: dict | None = None) -> str:
     for c in certs:
         name = _escape(c.get("name", ""))
         issuer = _escape(c.get("issuer", ""))
-        year = _escape(str(c.get("year", "")))
+        year = _escape(str(c.get("year") or ""))
         url = c.get("url", "")
         cell = _link_cell(url, issuer)
         rows.append(f"\\customcventry{{{year}}}{{{cell}}}{{{name}}}{{}}{{}}{{}}")

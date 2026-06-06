@@ -25,6 +25,25 @@ def test_escape_strips_other_non_ascii():
     assert _escape("piñata café") == "piata caf"  # ñ, é dropped
 
 
+def test_escape_handles_none():
+    assert _escape(None) == ""
+
+
+def test_render_tolerates_none_optional_fields():
+    from resume_mcp import store, mutations as mut
+    p = store.empty_skeleton()
+    p = mut.set_identity(p, "Ada", "Lovelace")
+    p = mut.set_contact(p, email="a@b.com")
+    p = mut.add_experience(p, "Acme", "Eng", "2023-01", current=True)  # location/company_url None
+    p = mut.add_bullet(p, 0, "Built X, cutting time 40%.")
+    p = mut.add_project(p, "Site")  # url/summary None
+    p = mut.add_education(p, "MIT")  # degree/field/dates None
+    p = mut.add_certification(p, "Cert", "Issuer")  # year None
+    tex = render(p)  # must not raise
+    assert "\\section{PROFESSIONAL EXPERIENCE}" in tex
+    assert "None" not in tex  # no literal "None" leaked from a null field
+
+
 def test_escape_maps_arrows_to_ascii():
     assert _escape("team 1 → 5") == "team 1 -> 5"
     assert _escape("subs → Broadway") == "subs -> Broadway"
@@ -63,8 +82,8 @@ def test_render_skills_default_order_and_labels():
     assert "Security Engineering:" in tex
     assert "PKI, mTLS" in tex
     assert "Languages:" in tex
-    # leadership not in default order -> omitted
-    assert "Mentorship" not in tex
+    # default order now = all categories present in the profile
+    assert "Mentorship" in tex
 
 
 def test_render_skills_respects_spec_order_subset():
@@ -77,6 +96,28 @@ def test_render_skills_escapes_values():
     p = {"skills": {"security": ["A & B"]}}
     tex = _render_skills(p, None)
     assert r"A \& B" in tex
+
+
+from resume_mcp.render import _skill_label
+
+
+def test_skill_label_resolution_order():
+    profile = {"skill_labels": {"robotics": "Robotics & Control"}}
+    # profile-supplied label wins, and is escaped
+    assert _skill_label(profile, "robotics") == r"Robotics \& Control"
+    # built-in known key keeps its pre-escaped label
+    assert _skill_label({}, "cloud_devops") == "Cloud \\& DevOps"
+    # unknown key with no label -> humanized
+    assert _skill_label({}, "data_engineering") == "Data Engineering"
+
+
+def test_render_skills_uses_profile_order_and_custom_label():
+    profile = {"skills": {"robotics": ["ROS", "Gazebo"], "languages": ["Python"]},
+               "skill_labels": {"robotics": "Robotics"}}
+    tex = _render_skills(profile, None)
+    assert "Robotics:" in tex
+    assert "ROS, Gazebo" in tex
+    assert tex.index("Robotics:") < tex.index("Languages:")  # profile order preserved
 
 
 from resume_mcp.render import _render_header, _render_summary, _display_url
@@ -264,3 +305,11 @@ def test_education_years_are_escaped():
                         "location": "L", "start": "20}{x", "end": "2020"}]}
     tex = _render_education(p, None)
     assert "20}{x" not in tex
+
+
+def test_render_education_sparse_no_orphan_connectors():
+    p = {"education": [{"institution": "MIT"}]}  # no degree/field/dates
+    tex = _render_education(p, None)
+    assert "MIT" in tex
+    assert "in" not in tex.replace("\\begin", "").replace("\\section", "")  # no orphan ' in '
+    assert "{-}" not in tex  # no orphan date dash
