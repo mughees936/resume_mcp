@@ -87,3 +87,46 @@ def _render_skills(profile: dict, spec: dict | None) -> str:
         "\\begin{itemize}[leftmargin=0in, label={}]\n"
         "\\small{\\item{\n" + body + "\n}}\n\\end{itemize}\n"
     )
+
+
+def _display_url(url: str) -> str:
+    return url.split("://", 1)[-1].rstrip("/") if url else ""
+
+
+def _render_header(profile: dict, headline: str | None) -> str:
+    ident = profile.get("identity", {})
+    c = profile.get("contact", {})
+    first = _escape(ident.get("first_name", ""))
+    last = _escape(ident.get("last_name", ""))
+    hl = _escape(headline or ident.get("headline", ""))
+    phone = _escape(c.get("phone_display") or c.get("phone", ""))
+    email = _escape(c.get("email", ""))
+    city = _escape(c.get("city", ""))
+    li, gh, web = c.get("linkedin", ""), c.get("github", ""), c.get("website", "")
+    li_d, gh_d, web_d = _escape(_display_url(li)), _escape(_display_url(gh)), _escape(_display_url(web))
+    return (
+        f"\\name{{{first}}}{{{last}}}\n"
+        "\\begin{document}\n"
+        "\\makecvtitle\n"
+        f"\\begin{{center}}\\textbf{{ {hl} }}\\end{{center}}\n"
+        "\\begin{center}\n\\begin{tabular}{ c c c }\n"
+        f"\\faMobile\\enspace {phone} & \\enspace {email} & \\faHome\\enspace {city} \\\\\n"
+        f"\\faLinkedin\\enspace \\color{{blue}} \\href{{{li}}}{{{li_d}}} &\n"
+        f"\\faGithub\\enspace \\color{{blue}} \\href{{{gh}}}{{{gh_d}}}\n"
+        f"& \\faLink\\enspace \\color{{blue}} \\href{{{web}}}{{{web_d}}}\n"
+        "\\end{tabular}\n\\end{center}\n"
+    )
+
+
+def _render_summary(profile: dict, spec: dict | None) -> str:
+    spec = spec or {}
+    text = _escape(spec.get("summary") or profile.get("identity", {}).get("summary", ""))
+    if not text:
+        return ""
+    return (
+        "\\section{SUMMARY}\n"
+        "\\begin{itemize}[leftmargin=0in, label={}]\n"
+        "\\small{\\item{\n"
+        f"{{\\normalsize{{{text}}}}}\n"
+        "}}\n\\end{itemize}\n"
+    )

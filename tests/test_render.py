@@ -72,3 +72,35 @@ def test_render_skills_escapes_values():
     p = {"skills": {"security": ["A & B"]}}
     tex = _render_skills(p, None)
     assert r"A \& B" in tex
+
+
+from resume_mcp.render import _render_header, _render_summary, _display_url
+
+
+PROFILE_HEAD = {
+    "identity": {"first_name": "Abdul", "last_name": "Mughees",
+                 "headline": "Backend Engineer", "summary": "7+ years."},
+    "contact": {"phone_display": "+92 300", "email": "a@b.com", "city": "Islamabad",
+                "linkedin": "https://www.linkedin.com/in/abdul-mughees/",
+                "github": "https://github.com/mughees936",
+                "website": "https://mughees.dev/"},
+}
+
+
+def test_display_url_strips_scheme():
+    assert _display_url("https://mughees.dev/") == "mughees.dev"
+
+
+def test_render_header_uses_profile_and_headline_override():
+    tex = _render_header(PROFILE_HEAD, None)
+    assert "\\name{Abdul}{Mughees}" in tex
+    assert "Backend Engineer" in tex
+    assert "a@b.com" in tex
+    tex2 = _render_header(PROFILE_HEAD, "Security Engineer")
+    assert "Security Engineer" in tex2
+    assert "Backend Engineer" not in tex2
+
+
+def test_render_summary_override():
+    assert "7+ years." in _render_summary(PROFILE_HEAD, None)
+    assert "Custom." in _render_summary(PROFILE_HEAD, {"summary": "Custom."})
