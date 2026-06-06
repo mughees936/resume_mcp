@@ -80,3 +80,18 @@ def _check_weak_verbs(bullets: list[str]) -> list[dict]:
                 })
                 break
     return findings
+
+
+_FIRST_PERSON_RE = re.compile(r"\b(I|[Ww]e|[Mm]y|[Oo]ur|[Mm]e)\b")
+
+
+def _check_first_person(content: str) -> list[dict]:
+    plain = _plain(content)
+    hits = sorted({m.group(0) for m in _FIRST_PERSON_RE.finditer(plain)})
+    if not hits:
+        return []
+    return [{
+        "rule": "first_person",
+        "message": "First-person pronouns found; resumes use implied subject.",
+        "evidence": ", ".join(hits),
+    }]

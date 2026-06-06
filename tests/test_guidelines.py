@@ -69,3 +69,17 @@ def test_quantification_passes_role_with_metric():
     role = r"\customcventry{}{}{Eng,}{X}{}{\item Cut latency 40\%. \item Shipped.}"
     findings = _check_quantification([role])
     assert findings == []
+
+
+# ---------- Task 4: first-person check ----------
+from resume_mcp.guidelines import _check_first_person
+
+
+def test_first_person_fires():
+    findings = _check_first_person("I built our platform for my team.")
+    assert findings and findings[0]["rule"] == "first_person"
+
+
+def test_first_person_ignores_us_market_acronyms():
+    findings = _check_first_person("Delivered systems across US, EU, MENA markets.")
+    assert findings == []
