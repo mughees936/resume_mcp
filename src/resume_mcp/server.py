@@ -10,6 +10,8 @@ from .config import Config
 from .guidelines import RESUME_GUIDELINES, lint
 from .matcher import match_field as match_field_impl
 from .profile import load_profile
+from .render import render
+from .validate import validate
 
 mcp = FastMCP("resume-mcp")
 _config: Config | None = None
@@ -100,19 +102,36 @@ def get_resume_guidelines() -> str:
 
 
 @mcp.tool()
+def assemble_resume(spec: dict | None = None) -> dict:
+    """Assemble a full resume .tex from profile.json (the source of truth) plus an
+    optional transient tailoring spec (not persisted). spec keys (all optional):
+    headline, summary, skills_order, include, order, bullets, bullet_overrides,
+    sections. Returns {"tex": "..."} — pass tex to tailor_resume to lint+compile."""
+    return {"tex": render(load_profile(get_config().profile_path), spec)}
+
+
+@mcp.tool()
+def validate_profile() -> dict:
+    """Schema + consistency check of profile.json. Advisory: returns
+    {"errors": [...], "warnings": [...]} with {field, message} findings."""
+    return validate(load_profile(get_config().profile_path))
+
+
+@mcp.tool()
 def tailor_resume(
     tex_content: str,
     company: str,
     role: str,
     template_name: str | None = None,
     jd_text: str | None = None,
+    keep_history: bool = False,
 ) -> dict:
     """Lint tex_content against resume guidelines, then compile to PDF.
 
     Blocking lint errors short-circuit (no compile). Pass jd_text for advisory
-    keyword-coverage scoring. The agent drafts tex_content using
-    get_resume_guidelines + get_template + get_profile + JD context.
-    """
+    keyword-coverage scoring. keep_history=True keeps timestamped PDFs instead of
+    overwriting. The agent drafts tex_content using get_resume_guidelines +
+    assemble_resume (or get_template + get_profile) + JD context."""
     report = lint(tex_content, jd_text)
     if report["errors"]:
         return {
@@ -124,7 +143,8 @@ def tailor_resume(
             "message": "Resume rejected by guideline linter. Fix errors and retry.",
         }
     result = compile_mod.compile_resume(
-        tex_content, company, role, get_config().output_dir, template_name
+        tex_content, company, role, get_config().output_dir,
+        template_name, keep_history=keep_history,
     )
     result["warnings"] = report["warnings"]
     result["score"] = report["score"]

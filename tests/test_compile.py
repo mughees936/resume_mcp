@@ -28,3 +28,15 @@ def test_compile_returns_pdf_path(tmp_path):
     assert "pdf_path" in result, result
     assert result["pdf_path"].endswith(".pdf")
     assert Path(result["pdf_path"]).exists()
+
+
+def test_stable_name_default_no_timestamp(tmp_path):
+    result = compile_resume(MINIMAL_TEX, "Acme Corp", "Senior Engineer", tmp_path)
+    assert Path(result["pdf_path"]).name == "acme-corp_senior-engineer.pdf"
+
+
+def test_keep_history_adds_timestamp(tmp_path):
+    result = compile_resume(MINIMAL_TEX, "Acme", "Eng", tmp_path, keep_history=True)
+    name = Path(result["pdf_path"]).name
+    assert name.startswith("acme_eng_") and name.endswith(".pdf")
+    assert len(name) > len("acme_eng_.pdf")  # timestamp present
