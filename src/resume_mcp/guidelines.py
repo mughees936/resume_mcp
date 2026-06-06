@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+import re
+
+_SECTION_RE = re.compile(r"\\section\b")
+_ITEM_RE = re.compile(r"\\item\b(.*?)(?=\\item\b|\\end\{itemize\}|$)", re.S)
+_ROLE_RE = re.compile(
+    r"\\customcventry.*?(?=\\customcventry|\\section|\\end\{document\}|$)", re.S
+)
+_CMD_RE = re.compile(r"\\[a-zA-Z]+\*?")
+_BRACE_RE = re.compile(r"[{}]")
+_WS_RE = re.compile(r"\s+")
+_LATEX_AMP = "\\&"
+
+
+def _content_regions(tex: str) -> str:
+    """Everything from the first \\section onward (drops preamble + contact header)."""
+    m = _SECTION_RE.search(tex)
+    return tex[m.start():] if m else tex
+
+
+def _bullets(content: str) -> list[str]:
+    return [b.strip() for b in _ITEM_RE.findall(content)]
+
+
+def _role_blocks(content: str) -> list[str]:
+    """customcventry blocks that actually contain bullets (experience roles)."""
+    return [b for b in _ROLE_RE.findall(content) if "\\item" in b]
+
+
+def _plain(s: str) -> str:
+    """Strip LaTeX commands/braces to readable text. Preserve escaped ampersand."""
+    s = s.replace(_LATEX_AMP, "\x00")
+    s = _CMD_RE.sub(" ", s)
+    s = _BRACE_RE.sub(" ", s)
+    s = s.replace("\x00", "&")
+    return _WS_RE.sub(" ", s).strip()
