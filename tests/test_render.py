@@ -104,3 +104,50 @@ def test_render_header_uses_profile_and_headline_override():
 def test_render_summary_override():
     assert "7+ years." in _render_summary(PROFILE_HEAD, None)
     assert "Custom." in _render_summary(PROFILE_HEAD, {"summary": "Custom."})
+
+
+from resume_mcp.render import _render_experience
+
+
+PROFILE_EXP = {
+    "experiences": [
+        {"company": "Acme", "company_url": "https://acme.test", "role": "Eng",
+         "location": "Remote", "start": "2024-01", "end": None, "current": True,
+         "bullets": ["Built A & B.", "Cut latency 40%.", "Hired team."]},
+        {"company": "Beta", "company_url": None, "role": "Dev",
+         "location": "NYC", "start": "2020-01", "end": "2023-01", "current": False,
+         "bullets": ["Shipped X."]},
+    ]
+}
+
+
+def test_experience_renders_all_by_default():
+    tex = _render_experience(PROFILE_EXP, None)
+    assert "\\section{PROFESSIONAL EXPERIENCE}" in tex
+    assert "Acme" in tex and "Beta" in tex
+    assert "Nov" not in tex  # Acme is Jan
+    assert "Jan 2024 - Present" in tex
+    assert r"Built A \& B." in tex  # escaped
+
+
+def test_experience_include_and_order():
+    tex = _render_experience(PROFILE_EXP, {"order": ["Beta", "Acme"]})
+    assert tex.index("Beta") < tex.index("Acme")
+    tex2 = _render_experience(PROFILE_EXP, {"include": ["Beta"]})
+    assert "Acme" not in tex2
+
+
+def test_experience_bullet_selection_and_override():
+    spec = {"bullets": {"Acme": [0, 2]},
+            "bullet_overrides": {"Acme": {0: "Tighter bullet 50%."}}}
+    tex = _render_experience(PROFILE_EXP, spec)
+    assert r"Tighter bullet 50\%." in tex  # override applied + escaped
+    assert "Cut latency 40" not in tex  # index 1 excluded
+    assert "Hired team." in tex            # index 2 kept
+
+
+def test_experience_override_keys_may_be_strings():
+    # MCP passes JSON, so override index keys arrive as strings
+    spec = {"bullets": {"Acme": [0]}, "bullet_overrides": {"Acme": {"0": "Str key."}}}
+    tex = _render_experience(PROFILE_EXP, spec)
+    assert "Str key." in tex

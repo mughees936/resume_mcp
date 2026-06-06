@@ -130,3 +130,56 @@ def _render_summary(profile: dict, spec: dict | None) -> str:
         f"{{\\normalsize{{{text}}}}}\n"
         "}}\n\\end{itemize}\n"
     )
+
+
+def _experience_selected(profile: dict, spec: dict) -> list[dict]:
+    exps = profile.get("experiences", [])
+    by_name = {e.get("company"): e for e in exps}
+    order = spec.get("order")
+    include = spec.get("include")
+    if order:
+        return [by_name[n] for n in order if n in by_name]
+    if include:
+        return [e for e in exps if e.get("company") in include]
+    return list(exps)
+
+
+def _render_one_experience(exp: dict, spec: dict) -> str:
+    company = exp.get("company", "")
+    dates = _fmt_date_range(exp.get("start"), exp.get("end"), exp.get("current"))
+    role = _escape(exp.get("role", ""))
+    loc = _escape(exp.get("location", ""))
+    url = exp.get("company_url")
+    company_cell = (
+        f"{{\\color{{blue}}\\href{{{url}}}{{({_escape(company)})}}}}"
+        if url else f"({_escape(company)})"
+    )
+    all_b = exp.get("bullets", [])
+    idxs = spec.get("bullets", {}).get(company)
+    if idxs is None:
+        idxs = list(range(len(all_b)))
+    raw_over = spec.get("bullet_overrides", {}).get(company, {})
+    overrides = {int(k): v for k, v in raw_over.items()}
+    items = []
+    for i in idxs:
+        text = overrides.get(i)
+        if text is None and 0 <= i < len(all_b):
+            text = all_b[i]
+        if text is None:
+            continue
+        items.append(f"\\item {_escape(text)}")
+    bullets_tex = "\n".join(items)
+    return (
+        f"\\customcventry{{{dates}}}{{{company_cell}}}{{{role},}}{{{loc}}}{{}}{{\n"
+        "{\\begin{itemize}[leftmargin=0.6cm, label={\\textbullet}]\n"
+        f"{bullets_tex}\n\\end{{itemize}}}}}}"
+    )
+
+
+def _render_experience(profile: dict, spec: dict | None) -> str:
+    spec = spec or {}
+    blocks = [_render_one_experience(e, spec) for e in _experience_selected(profile, spec)]
+    if not blocks:
+        return ""
+    sep = "\n\\vspace{\\rolesep}\n\n"
+    return "\\section{PROFESSIONAL EXPERIENCE}\n\n" + sep.join(blocks) + "\n"
