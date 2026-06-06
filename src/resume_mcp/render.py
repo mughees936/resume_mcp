@@ -124,6 +124,7 @@ def _render_header(profile: dict, headline: str | None) -> str:
         f"\\name{{{first}}}{{{last}}}\n"
         "\\begin{document}\n"
         "\\makecvtitle\n"
+        "\\vspace*{-8mm}\n"
         f"\\begin{{center}}\\textbf{{ {hl} }}\\end{{center}}\n"
         "\\begin{center}\n\\begin{tabular}{ c c c }\n"
         f"\\faMobile\\enspace {phone} & \\enspace {email} & \\faHome\\enspace {city} \\\\\n"
@@ -253,7 +254,7 @@ PREAMBLE = r"""\documentclass[11pt,a4paper,sans]{moderncv}
 \nopagenumbers{}
 \usepackage[utf8]{inputenc}
 \usepackage{ragged2e}
-\usepackage[scale=0.915]{geometry}
+\usepackage[a4paper,top=1.2cm,bottom=1.2cm,left=1.4cm,right=1.4cm]{geometry}
 \usepackage{import}
 \usepackage{multicol}
 \usepackage{enumitem}
@@ -261,7 +262,8 @@ PREAMBLE = r"""\documentclass[11pt,a4paper,sans]{moderncv}
 \let\fax\relax
 \usepackage{marvosym}
 \newlength{\rolesep}
-\setlength{\rolesep}{10pt}
+\setlength{\rolesep}{8pt}
+\setlength{\parskip}{0pt}
 
 \newcommand*{\customcventry}[7][.13em]{%
 \begin{tabular}{@{}l}
