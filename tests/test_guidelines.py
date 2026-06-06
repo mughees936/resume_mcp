@@ -53,3 +53,19 @@ def test_weak_verb_fires_on_responsible_for():
 def test_weak_verb_passes_strong_opener():
     findings = _check_weak_verbs([r"\item \textbf{Architected} a PKI."])
     assert findings == []
+
+
+# ---------- Task 3: quantification check ----------
+from resume_mcp.guidelines import _check_quantification
+
+
+def test_quantification_fails_role_without_numbers():
+    role = r"\customcventry{}{}{Eng,}{X}{}{\item Built things. \item Did work.}"
+    findings = _check_quantification([role])
+    assert findings and findings[0]["rule"] == "quantification"
+
+
+def test_quantification_passes_role_with_metric():
+    role = r"\customcventry{}{}{Eng,}{X}{}{\item Cut latency 40\%. \item Shipped.}"
+    findings = _check_quantification([role])
+    assert findings == []

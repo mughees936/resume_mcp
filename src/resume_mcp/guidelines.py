@@ -48,6 +48,24 @@ WEAK_OPENERS = (
 )
 
 
+_METRIC_RE = re.compile(r"[\d%$]")
+
+
+def _check_quantification(role_blocks: list[str]) -> list[dict]:
+    findings = []
+    for role in role_blocks:
+        body = "".join(_bullets(role))
+        if not _METRIC_RE.search(body):
+            title = _plain(role)[:60]
+            findings.append({
+                "rule": "quantification",
+                "message": "Role has no quantified impact (no number, %, or $). "
+                           "Add at least one metric.",
+                "evidence": title,
+            })
+    return findings
+
+
 def _check_weak_verbs(bullets: list[str]) -> list[dict]:
     findings = []
     for b in bullets:
