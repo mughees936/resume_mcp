@@ -45,3 +45,45 @@ def _fmt_date_range(start: str | None, end: str | None, current: bool | None) ->
     if current or not end:
         return f"{s} - Present" if s else "Present"
     return f"{s} - {_fmt_month(end)}"
+
+
+_SKILL_LABELS = {
+    "security": "Security Engineering",
+    "distributed_systems": "Distributed Systems \\& Architecture",
+    "cloud_devops": "Cloud \\& DevOps",
+    "observability": "Observability",
+    "databases": "Databases",
+    "ai_ml": "AI / ML Integration",
+    "languages": "Languages",
+    "frameworks": "Frameworks",
+    "payments_integrations": "Payments \\& Integrations",
+    "leadership": "Leadership",
+}
+_DEFAULT_SKILLS_ORDER = [
+    "security", "distributed_systems", "cloud_devops", "observability",
+    "databases", "ai_ml", "languages", "frameworks",
+]
+
+
+def _render_skills(profile: dict, spec: dict | None) -> str:
+    spec = spec or {}
+    order = spec.get("skills_order") or _DEFAULT_SKILLS_ORDER
+    skills = profile.get("skills", {})
+    lines = []
+    for key in order:
+        vals = skills.get(key)
+        if not vals:
+            continue
+        label = _SKILL_LABELS.get(key, key.replace("_", " ").title())
+        joined = _escape(", ".join(vals))
+        lines.append(
+            f"\\textbf{{\\normalsize{{{label}:}}}}{{\\normalsize{{ {joined}}}}}"
+        )
+    if not lines:
+        return ""
+    body = "\n\n".join(lines)
+    return (
+        "\\section{CORE SKILLS}\n"
+        "\\begin{itemize}[leftmargin=0in, label={}]\n"
+        "\\small{\\item{\n" + body + "\n}}\n\\end{itemize}\n"
+    )

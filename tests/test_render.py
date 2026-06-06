@@ -38,3 +38,37 @@ def test_date_range_closed():
 
 def test_date_range_year_only():
     assert _fmt_date_range("2016", "2020", False) == "2016 - 2020"
+
+
+from resume_mcp.render import _render_skills
+
+
+PROFILE_SKILLS = {
+    "skills": {
+        "security": ["PKI", "mTLS"],
+        "languages": ["Python", "Elixir (OTP)"],
+        "leadership": ["Mentorship"],
+    }
+}
+
+
+def test_render_skills_default_order_and_labels():
+    tex = _render_skills(PROFILE_SKILLS, None)
+    assert "\\section{CORE SKILLS}" in tex
+    assert "Security Engineering:" in tex
+    assert "PKI, mTLS" in tex
+    assert "Languages:" in tex
+    # leadership not in default order -> omitted
+    assert "Mentorship" not in tex
+
+
+def test_render_skills_respects_spec_order_subset():
+    tex = _render_skills(PROFILE_SKILLS, {"skills_order": ["languages"]})
+    assert "Languages:" in tex
+    assert "Security Engineering:" not in tex
+
+
+def test_render_skills_escapes_values():
+    p = {"skills": {"security": ["A & B"]}}
+    tex = _render_skills(p, None)
+    assert r"A \& B" in tex
