@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -26,5 +27,4 @@ def test_compile_returns_pdf_path(tmp_path):
     result = compile_resume(MINIMAL_TEX, "Acme", "Engineer", tmp_path)
     assert "pdf_path" in result, result
     assert result["pdf_path"].endswith(".pdf")
-    from pathlib import Path
     assert Path(result["pdf_path"]).exists()
