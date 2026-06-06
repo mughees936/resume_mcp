@@ -138,18 +138,31 @@ def _check_length(bullets: list[str], total_chars: int) -> tuple[list[dict], lis
     return errors, warnings
 
 
-_FIRST_PERSON_RE = re.compile(r"\b(I|[Ww]e|[Mm]y|[Oo]ur|[Mm]e)\b")
+_FIRST_PERSON_RE = re.compile(r"\b(I(?!/[Oo])|[Ww]e|[Mm]y|[Oo]ur|[Mm]e)\b")
+
+_CONTEXT_WINDOW = 30
 
 
 def _check_first_person(content: str) -> list[dict]:
     plain = _plain(content)
-    hits = sorted({m.group(0) for m in _FIRST_PERSON_RE.finditer(plain)})
-    if not hits:
+    matches = list(_FIRST_PERSON_RE.finditer(plain))
+    if not matches:
         return []
+    seen_tokens: set[str] = set()
+    snippets: list[str] = []
+    for m in matches:
+        token = m.group(0)
+        if token in seen_tokens:
+            continue
+        seen_tokens.add(token)
+        start = max(0, m.start() - _CONTEXT_WINDOW)
+        end = min(len(plain), m.end() + _CONTEXT_WINDOW)
+        ctx = plain[start:end].strip()
+        snippets.append(f'"{token}" in: \'...{ctx}...\'')
     return [{
         "rule": "first_person",
         "message": "First-person pronouns found; resumes use implied subject.",
-        "evidence": ", ".join(hits),
+        "evidence": "; ".join(snippets),
     }]
 
 

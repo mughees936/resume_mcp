@@ -287,6 +287,26 @@ def test_weak_verb_only_in_experience():
     assert weak_errors_exp, "weak_verb should fire when the phrase is inside an experience role"
 
 
+# ---------- Fix: first_person ignores I/O, richer evidence ----------
+def test_first_person_ignores_io():
+    findings = _check_first_person("Reduced I/O latency 40%.")
+    assert findings == [], f"Expected no findings for I/O, got: {findings}"
+
+
+def test_first_person_fires_on_real_i():
+    findings = _check_first_person("I built the platform.")
+    assert findings and findings[0]["rule"] == "first_person"
+
+
+def test_first_person_evidence_includes_context():
+    findings = _check_first_person("Reduced latency. I led the team on migration.")
+    assert findings
+    evidence = findings[0]["evidence"]
+    # Evidence should include surrounding context, not just the bare token
+    assert "I" in evidence
+    assert len(evidence) > 1  # more than just the bare pronoun
+
+
 def test_experience_bullets_returns_only_role_block_bullets():
     tex = (
         r"\section{SUMMARY}"
