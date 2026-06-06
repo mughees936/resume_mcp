@@ -1146,6 +1146,20 @@ git status   # should be clean; commit only if cleanup was needed
 
 ---
 
+## Task 16: Scope `length` and `weak_verb` to experience bullets only
+
+**Discovered during end-to-end testing** against the canonical moderncv resume.
+
+**Problem:** A moderncv resume places the SUMMARY paragraph and the CORE SKILLS keyword list inside bare `\begin{itemize}\item ...\end{itemize}` containers. The original `lint()` called `_bullets(content)` — which returns ALL `\item` entries in the document — and fed that list to both `_check_length` (per-bullet) and `_check_weak_verbs`. This caused legitimately-long summary and skills items (a summary bio running ~300 chars, a skills line listing dozens of technologies) to be false-flagged as `length` errors, and any summary starting with a weak phrase to be false-flagged as `weak_verb`.
+
+**Rationale:** `quantification` was already correctly scoped to `_role_blocks()` (only `\customcventry` blocks containing `\item`), because summary/skills are bare itemize — not customcventry. The same principle applies: only PROFESSIONAL EXPERIENCE bullets warrant the per-bullet length and verb-quality rules; summary/skills content is intentionally structured differently.
+
+**Fix:** Added `_experience_bullets(content)` helper that collects `_bullets()` from each `_role_blocks()` entry only, then replaced the `bullets` variable in `lint()` with `exp_bullets = _experience_bullets(content)` for both `_check_weak_verbs` and `_check_length`. The `total_chars` argument to `_check_length` remains `len(_plain(content))` — the total-length warning still considers the whole document. `_MAX_BULLET_CHARS` (240) is unchanged; genuine overlong experience bullets still block.
+
+**Result:** Before fix — 4 `length` errors (2 false positives: summary bio, skills line; 2 real: KMS PKI bullet, secure OTA bullet). After fix — 2 `length` errors (only the real experience bullets remain). Tests grew from 59 to 63 (4 new tests covering the scoping logic and `_experience_bullets` unit test).
+
+---
+
 ## Self-Review Notes
 
 - **Spec coverage:** guidelines.py + lint (Tasks 1-10), get_resume_guidelines tool (11), tailor_resume gate + jd_text (12), compile fix (13-14), tests (1-10,14,15). Two-tier severity: blocks in Tasks 2-7 (length per-bullet), warnings = length_total + jd_coverage. No-fabrication encoded in RESUME_GUIDELINES (Task 10) and JD coverage never blocks (Task 8/12). All spec sections mapped.

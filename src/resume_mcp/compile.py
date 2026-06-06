@@ -40,19 +40,18 @@ def compile_resume(
             "log_tail": "",
         }
 
+    cmd = [
+        "pdflatex",
+        "-interaction=nonstopmode",
+        "-output-directory", str(output_dir),
+        str(tex_path),
+    ]
+    result = None
     try:
-        result = subprocess.run(
-            [
-                "pdflatex",
-                "-interaction=nonstopmode",
-                "-halt-on-error",
-                "-output-directory", str(output_dir),
-                str(tex_path),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=timeout_seconds,
-        )
+        for _ in range(2):  # second pass settles cross-refs / layout
+            result = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=timeout_seconds
+            )
     except subprocess.TimeoutExpired:
         return {
             "error": f"pdflatex timed out after {timeout_seconds}s",
@@ -64,12 +63,13 @@ def compile_resume(
     if log_path.exists():
         log_text = log_path.read_text(errors="replace")
         log_tail = "\n".join(log_text.splitlines()[-50:])
-    elif result.stdout:
+    elif result is not None and result.stdout:
         log_tail = "\n".join(result.stdout.splitlines()[-50:])
 
-    if result.returncode != 0 or not pdf_path.exists():
+    if not pdf_path.exists():
         return {
-            "error": f"pdflatex failed (returncode={result.returncode})",
+            "error": "pdflatex produced no PDF",
+            "returncode": result.returncode if result else None,
             "tex_path": str(tex_path),
             "log_tail": log_tail,
         }
@@ -79,4 +79,5 @@ def compile_resume(
         "tex_path": str(tex_path),
         "log_tail": log_tail,
         "template_name": template_name,
+        "returncode": result.returncode if result else None,
     }
