@@ -15,9 +15,11 @@ _ESC = {
 }
 
 
-def _escape(text: str) -> str:
+def _escape(text: str | None) -> str:
     """Make profile text safe + ATS-clean LaTeX. Char-by-char so introduced
     backslashes/braces are not re-processed."""
+    if text is None:
+        return ""
     for uni, rep in _NON_ASCII_MAP.items():
         text = text.replace(uni, rep)
     out = []
@@ -233,9 +235,9 @@ def _render_education(profile: dict, spec: dict | None = None) -> str:
     for e in eds:
         inst = _escape(e.get("institution", ""))
         url = e.get("institution_url", "")
-        deg = _escape(f"{e.get('degree', '')} in {e.get('field', '')}".strip())
+        deg = _escape(f"{e.get('degree') or ''} in {e.get('field') or ''}".strip())
         loc = _escape(e.get("location", ""))
-        yrs = _escape(f"{e.get('start', '')}-{e.get('end', '')}")
+        yrs = _escape(f"{e.get('start') or ''}-{e.get('end') or ''}")
         cell = _link_cell(url, inst)
         rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
     return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"
@@ -249,7 +251,7 @@ def _render_certifications(profile: dict, spec: dict | None = None) -> str:
     for c in certs:
         name = _escape(c.get("name", ""))
         issuer = _escape(c.get("issuer", ""))
-        year = _escape(str(c.get("year", "")))
+        year = _escape(str(c.get("year") or ""))
         url = c.get("url", "")
         cell = _link_cell(url, issuer)
         rows.append(f"\\customcventry{{{year}}}{{{cell}}}{{{name}}}{{}}{{}}{{}}")

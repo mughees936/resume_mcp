@@ -25,6 +25,25 @@ def test_escape_strips_other_non_ascii():
     assert _escape("piñata café") == "piata caf"  # ñ, é dropped
 
 
+def test_escape_handles_none():
+    assert _escape(None) == ""
+
+
+def test_render_tolerates_none_optional_fields():
+    from resume_mcp import store, mutations as mut
+    p = store.empty_skeleton()
+    p = mut.set_identity(p, "Ada", "Lovelace")
+    p = mut.set_contact(p, email="a@b.com")
+    p = mut.add_experience(p, "Acme", "Eng", "2023-01", current=True)  # location/company_url None
+    p = mut.add_bullet(p, 0, "Built X, cutting time 40%.")
+    p = mut.add_project(p, "Site")  # url/summary None
+    p = mut.add_education(p, "MIT")  # degree/field/dates None
+    p = mut.add_certification(p, "Cert", "Issuer")  # year None
+    tex = render(p)  # must not raise
+    assert "\\section{PROFESSIONAL EXPERIENCE}" in tex
+    assert "None" not in tex  # no literal "None" leaked from a null field
+
+
 def test_escape_maps_arrows_to_ascii():
     assert _escape("team 1 → 5") == "team 1 -> 5"
     assert _escape("subs → Broadway") == "subs -> Broadway"
