@@ -66,7 +66,8 @@
       "tags": ["backend", "iot", "security", "pki", "kms", "cryptography", "mtls", "graphql", "elixir", "distributed-systems", "kubernetes", "rag"],
       "bullets": [
         "Architected a KMS-backed device PKI + mTLS securing 20K+ IoT devices: CA private key held non-exportable in AWS KMS (ECDSA P-521 / ES512, FIPS 140-2 L3), with all X.509 issuance, CRL, and OCSP signing brokered through kms:Sign — zero key material on disk.",
-        "Implemented high-availability certificate enforcement using Nginx/OpenResty and Elixir OTP, enabling real-time CRL/OCSP revocation at the TLS layer with zero downtime and maintaining 99.99% uptime.",
+        "Built code-driven certificate revocation: KMS-signed status changes trigger instant truststore updates and push atomic revocations to all affected devices, enforced at the mTLS layer with zero downtime (99.99% uptime).",
+        "Served application-signed CRL and OCSP responses (signed via kms:Sign), stored in S3 and distributed through the ALB — revocation checked at the edge with no key material exposed.",
         "Engineered per-device-bound secure firmware + config OTA: AES-256-GCM payloads with content keys wrapped via ECDH-ES (P-521) + HKDF-SHA512 + RFC 3394 AES-KW (ECDH-ES+A256KW) and S3 SSE-KMS at rest — end-to-end confidentiality that survives URL or byte interception.",
         "Built nonce-based Proof-of-Possession device enrollment and a custom X.509 extension binding leaf certificates to authorized system serials (private OID), hardening the device-to-cloud trust chain.",
         "Implemented Guardian JWT auth with asymmetric ES512 signing and a 12-role RBAC model; Argon2 password hashing with transparent Bcrypt migration, TOTP 2FA, and brute-force lockout / OTP rate limiting.",
