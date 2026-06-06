@@ -29,13 +29,29 @@ def _escape(text: str) -> str:
     return "".join(out)
 
 
+_URL_ESC = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "%": r"\%", "#": r"\#"}
+
+
+def _escape_url(url: str) -> str:
+    if not url:
+        return ""
+    return "".join(_URL_ESC.get(c, c) for c in url if ord(c) < 128)
+
+
+def _link_cell(url: str, label: str) -> str:
+    """label must already be escaped by the caller."""
+    if not url:
+        return f"{{{label}}}"
+    return f"{{\\color{{blue}}\\href{{{_escape_url(url)}}}{{{label}}}}}"
+
+
 _MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def _fmt_month(ym: str) -> str:
     parts = (ym or "").split("-")
-    if len(parts) == 2 and parts[1].isdigit():
+    if len(parts) == 2 and parts[1].isdigit() and 1 <= int(parts[1]) <= 12:
         return f"{_MONTHS[int(parts[1])]} {parts[0]}"
     return ym or ""
 
@@ -111,9 +127,9 @@ def _render_header(profile: dict, headline: str | None) -> str:
         f"\\begin{{center}}\\textbf{{ {hl} }}\\end{{center}}\n"
         "\\begin{center}\n\\begin{tabular}{ c c c }\n"
         f"\\faMobile\\enspace {phone} & \\enspace {email} & \\faHome\\enspace {city} \\\\\n"
-        f"\\faLinkedin\\enspace \\color{{blue}} \\href{{{li}}}{{{li_d}}} &\n"
-        f"\\faGithub\\enspace \\color{{blue}} \\href{{{gh}}}{{{gh_d}}}\n"
-        f"& \\faLink\\enspace \\color{{blue}} \\href{{{web}}}{{{web_d}}}\n"
+        f"\\faLinkedin\\enspace \\color{{blue}} \\href{{{_escape_url(li)}}}{{{li_d}}} &\n"
+        f"\\faGithub\\enspace \\color{{blue}} \\href{{{_escape_url(gh)}}}{{{gh_d}}}\n"
+        f"& \\faLink\\enspace \\color{{blue}} \\href{{{_escape_url(web)}}}{{{web_d}}}\n"
         "\\end{tabular}\n\\end{center}\n"
     )
 
@@ -151,8 +167,8 @@ def _render_one_experience(exp: dict, spec: dict) -> str:
     loc = _escape(exp.get("location", ""))
     url = exp.get("company_url")
     company_cell = (
-        f"{{\\color{{blue}}\\href{{{url}}}{{({_escape(company)})}}}}"
-        if url else f"({_escape(company)})"
+        _link_cell(url, f"({_escape(company)})") if url
+        else f"({_escape(company)})"
     )
     all_b = exp.get("bullets", [])
     idxs = spec.get("bullets", {}).get(company)
@@ -195,8 +211,7 @@ def _render_projects(profile: dict, spec: dict | None = None) -> str:
         name = _escape(p.get("name", ""))
         stack = _escape(", ".join(p.get("stack", [])))
         summ = _escape(p.get("summary", ""))
-        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{_escape(_display_url(url))}}}}}"
-                if url else "{}")
+        cell = _link_cell(url, _escape(_display_url(url))) if url else "{}"
         rows.append(f"\\customcventry{{}}{{{cell}}}{{{name}}}{{{stack}}}{{}}{{{summ}}}")
     return "\\section{SELECTED PROJECTS}\n" + "\n".join(rows) + "\n"
 
@@ -212,8 +227,7 @@ def _render_education(profile: dict, spec: dict | None = None) -> str:
         deg = _escape(f"{e.get('degree', '')} in {e.get('field', '')}".strip())
         loc = _escape(e.get("location", ""))
         yrs = f"{e.get('start', '')}-{e.get('end', '')}"
-        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{inst}}}}}"
-                if url else f"{{{inst}}}")
+        cell = _link_cell(url, inst)
         rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
     return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"
 
@@ -228,8 +242,7 @@ def _render_certifications(profile: dict, spec: dict | None = None) -> str:
         issuer = _escape(c.get("issuer", ""))
         year = _escape(str(c.get("year", "")))
         url = c.get("url", "")
-        cell = (f"{{\\color{{blue}}\\href{{{url}}}{{{issuer}}}}}"
-                if url else f"{{{issuer}}}")
+        cell = _link_cell(url, issuer)
         rows.append(f"\\customcventry{{{year}}}{{{cell}}}{{{name}}}{{}}{{}}{{}}")
     return "\\section{CERTIFICATIONS}\n" + "\n".join(rows) + "\n"
 

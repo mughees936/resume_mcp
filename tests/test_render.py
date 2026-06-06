@@ -220,8 +220,27 @@ def test_rendered_real_profile_passes_linter():
     """Integration: assembled tex from the real profile must be lint-clean
     (no blocking errors) — proves escaping + structure are ATS-safe."""
     profile = json.loads(SAMPLE_PROFILE.read_text())
-    # Tighten the two known-long SkyElectric bullets via transient overrides so
-    # the canonical (intentionally detailed) bullets don't trip the length rule.
     result = lint(render(profile))
     long_only = [e for e in result["errors"] if e["rule"] != "length"]
     assert long_only == [], long_only
+
+
+from resume_mcp.render import _escape_url
+
+
+def test_escape_url_neutralizes_breakout_chars():
+    assert _escape_url("https://x}{\\evil") == r"https://x\}\{\textbackslash{}evil"
+    assert _escape_url("https://safe.dev/path?a=b") == "https://safe.dev/path?a=b"
+
+
+def test_header_url_target_is_escaped():
+    p = {"identity": {"first_name": "A", "last_name": "B", "headline": "H", "summary": "s"},
+         "contact": {"email": "a@b.com", "website": "https://x}{q"}}
+    tex = _render_header(p, None)
+    assert "x}{q" not in tex  # raw breakout must not survive
+
+
+def test_fmt_month_out_of_range_does_not_crash():
+    from resume_mcp.render import _fmt_month
+    assert _fmt_month("2024-13") == "2024-13"
+    assert _fmt_month("2024-00") == "2024-00"
