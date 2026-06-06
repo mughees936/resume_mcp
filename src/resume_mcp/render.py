@@ -163,7 +163,7 @@ def _experience_selected(profile: dict, spec: dict) -> list[dict]:
 
 def _render_one_experience(exp: dict, spec: dict) -> str:
     company = exp.get("company", "")
-    dates = _fmt_date_range(exp.get("start"), exp.get("end"), exp.get("current"))
+    dates = _escape(_fmt_date_range(exp.get("start"), exp.get("end"), exp.get("current")))
     role = _escape(exp.get("role", ""))
     loc = _escape(exp.get("location", ""))
     url = exp.get("company_url")
@@ -227,7 +227,7 @@ def _render_education(profile: dict, spec: dict | None = None) -> str:
         url = e.get("institution_url", "")
         deg = _escape(f"{e.get('degree', '')} in {e.get('field', '')}".strip())
         loc = _escape(e.get("location", ""))
-        yrs = f"{e.get('start', '')}-{e.get('end', '')}"
+        yrs = _escape(f"{e.get('start', '')}-{e.get('end', '')}")
         cell = _link_cell(url, inst)
         rows.append(f"\\customcventry{{{yrs}}}{{{cell}}}{{{deg}}}{{{loc}}}{{}}{{}}")
     return "\\section{EDUCATION}\n" + "\n".join(rows) + "\n"

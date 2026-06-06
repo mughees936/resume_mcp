@@ -244,3 +244,18 @@ def test_fmt_month_out_of_range_does_not_crash():
     from resume_mcp.render import _fmt_month
     assert _fmt_month("2024-13") == "2024-13"
     assert _fmt_month("2024-00") == "2024-00"
+
+
+def test_experience_dates_are_escaped():
+    p = {"experiences": [{"company": "X", "role": "R", "location": "L",
+                          "start": "20}{\\evil", "end": None, "current": False,
+                          "bullets": ["b"]}]}
+    tex = _render_experience(p, None)
+    assert "20}{\\evil" not in tex  # raw breakout must not survive
+
+
+def test_education_years_are_escaped():
+    p = {"education": [{"institution": "I", "degree": "D", "field": "F",
+                        "location": "L", "start": "20}{x", "end": "2020"}]}
+    tex = _render_education(p, None)
+    assert "20}{x" not in tex
